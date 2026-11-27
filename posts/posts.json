@@ -3,6 +3,17 @@
   "//fields": "title, date (YYYY-MM-DD), url (relative to site root), dek, tags[], draft (optional bool)",
   "posts": [
     {
+      "title": "Yo-yo racing in Las Vegas: why trading the lead builds a wall, not an escape",
+      "date": "2026-11-26",
+      "url": "blog/2026-11-26-yo-yo-racing-vegas.html",
+      "dek": "Hadjar asked to re-pass Verstappen every lap. A relay would have saved Red Bull 12 to 13 seconds over 17 laps, but it cannot shake Russell's Mercedes. What it changes is who is ahead when the lap ends.",
+      "tags": [
+        "race",
+        "strategy",
+        "2026"
+      ]
+    },
+    {
       "title": "Norris's straight-line deficit cost him about 0.2 seconds per lap. We measured the top four teams across the season.",
       "date": "2026-10-04",
       "url": "blog/2026-10-04-norris-power-gap.html",
