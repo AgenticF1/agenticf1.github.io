@@ -1,0 +1,19 @@
+{
+ "2026-11-08_Brazil_Race": {
+  "wet 1": [
+   "Laps 2 to 14, all 21 cars on intermediates. Lap 1 (standing start) and the laps from lap 15 on (the first stops and the drying track) are not used.",
+   "One tyre-wear curve shared by all drivers is not fitted. Nobody has changed tyres yet, so tyre age and laps remaining move in lockstep and cannot be told apart. The track-evolution term below stands in for both.",
+   "Dirty air is fitted as one effect for the whole stage. Overtake mode was off for the whole stage because of the low grip, so it has no estimate (it is zero by construction)."
+  ],
+  "dry": [
+   "Laps 23 to 57, all cars on slicks. The feed calls every slick stint SOFT, so there is one tyre-wear curve (not checked against the real compounds).",
+   "Dirty air is split into fighting a car and lapping a backmarker. Overtake mode was available, and its effect is fitted for both cases.",
+   "This is the stage with the most data: about 28 clean laps per driver. A straight tyre-age term is used, because the curved one put its minimum before lap 1."
+  ],
+  "wet 2": [
+   "Laps 66 to 71 are used (the stage runs to lap 72). Lap 65 is dropped as warm-up. Only 4 to 6 clean laps per driver remain, so the minimum was lowered from 5 to 4 to keep all 20 drivers who ran this stage.",
+   "Tyre age is replaced by time in the stage. Each car ran one short stint on fresh intermediates, so tyre wear cannot be told apart from the track drying. The model drops it, and the track-drying term below carries the trend: lap times rise by about 1 s per lap as the track dries.",
+   "The front-runners set the shared effects, and every driver is then scored against them. Dirty air has one pooled effect. Overtake mode was off, so it has no estimate."
+  ]
+ }
+}

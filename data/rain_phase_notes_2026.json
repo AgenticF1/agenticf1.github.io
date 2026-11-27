@@ -1,0 +1,10 @@
+{
+  "2026-11-08_Brazil_Race": [
+    "The order at the front barely changes between stages. Norris, Russell, Antonelli, Verstappen, Hadjar and Piastri are the six fastest in every stage, and the pace of each driver in one stage tracks their pace in the others (correlation 0.79 to 0.91). The dry stage separates them least: the six are within 0.28 s of each other, against 0.85 s in wet 1 and 1.5 s in wet 2.",
+    "Each stage has a different fastest driver. Antonelli leads wet 1 (Russell +0.22 s, Verstappen +0.39 s, Norris +0.50 s). Russell leads the dry stage, with Norris +0.02 s and Antonelli, Verstappen and Piastri all within 0.14 s. Norris leads wet 2, 0.49 s ahead of Hadjar and 0.77 s ahead of Verstappen. His wet-2 interval is wide (±0.70 s), and the Mercedes pair are 1.4 to 1.5 s behind him there, with tighter intervals (±0.2 to 0.3 s).",
+    "The combined order puts Norris first by 0.09 s over Russell. His interval is ±0.15 s, so Norris, Russell, Antonelli and Verstappen (all within 0.14 s) cannot be separated. Hadjar (+0.27 s) and Piastri (+0.34 s) are close behind.",
+    "Ferrari are the biggest mover between stages. Hamilton is 2.0 s off the leader in wet 1 (13th) and 0.29 s off in the dry stage (7th). Leclerc goes from 1.83 s to 0.50 s. The wet-start stage on inters was the Ferraris' weak one; on slicks they were in the group behind the six.",
+    "Wet 2 is the least certain stage, which is why it carries the smallest weight. It is only seven laps long, and about five clean laps per driver remain after the transition and the first-lap warm-up are removed. The typical interval is ±0.64 s, against ±0.17 s in the dry stage and ±0.34 s in wet 1. The track also dried by about 4 s over those laps, and the straight-line term absorbs that for everyone alike. Albon (+5.7 s), Pérez (+5.5 s) and Sainz (+5.1 s) are far off in wet 2, much further than in the other two stages, so treat that stage as indicative.",
+    "Stroll has no clean wet-2 laps. His combined pace uses wet 1 and dry only, with their weights renormalised, and he is marked as such in the table."
+  ]
+}

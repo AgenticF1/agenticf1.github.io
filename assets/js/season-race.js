@@ -274,6 +274,207 @@
     }, true);
   }
 
+  /* ---------- rain-dry-rain: the three stage fits ---------- */
+  var STAGE_STYLE = { "wet 1": { symbol: "circle", label: "Wet start", color: "#3A6EA5" },
+                      "dry": { symbol: "triangle", label: "Dry", color: "#C07A00" },
+                      "wet 2": { symbol: "rect", label: "Late shower", color: "#4F9A82" } };
+
+  function stageLaps(p) { return "laps " + p.first_lap + "–" + p.last_lap; }
+
+  function drawRain() {
+    var R = RACE.rain_phases, sec = document.getElementById("rain-section");
+    if (!sec) return;
+    if (!R) { sec.hidden = true; return; }
+    sec.hidden = false;
+    // the variant spread belongs to the single combined-laps fit; here the stage fits are the answer
+    var spread = document.getElementById("spread-section"), eff = document.getElementById("effects-eyebrow");
+    if (spread) spread.hidden = true;
+    if (eff) eff.textContent = "Section 02";
+    var t = F1Charts.tokens();
+
+    document.getElementById("rain-lead").innerHTML =
+      "This race went wet, dry, wet, and the conditions in each stage are too different to fit as one. " +
+      "Each stage was fitted separately, using only laps from that stage, and with the laps around each tyre change removed " +
+      "(laps " + R.transitions.map(function (x) { return x.first_lap + "–" + x.last_lap; }).join(" and ") + "). " +
+      "The final pace on this page is the weighted average of the three stage results. " +
+      "Each stage counts by its share of the race that was run in settled conditions, and the weights are the same for every driver, " +
+      "however many laps they ran in a stage. A stage’s pace is measured as seconds against the field average in that stage, " +
+      "so the wet and dry lap times, which are about 10 s apart, can be averaged.";
+
+    var COEF_ROWS = [
+      ["tyre_deg_slope_at_median_age_sec_per_lap", "Tyre wear", 3, " s/lap"],
+      ["race_progress_coef_sec_per_lap_remaining", "Fuel burn + track change", 3, " s/lap"],
+      ["track_temperature_coef_sec_per_degC", "Track temperature", 3, " s/°C"],
+      ["closeness_coef_sec_at_gap_zero", "Behind a car", 2, " s"],
+      ["closeness_battle_coef_sec_at_gap_zero", "Behind a car in a fight", 2, " s"],
+      ["closeness_lapping_coef_sec_at_gap_zero", "Behind a car being lapped", 2, " s"],
+      ["overtake_mode_battle_leq_1_0s_effect_sec", "Overtake mode, in a fight", 2, " s"],
+      ["overtake_mode_lapping_leq_1_0s_effect_sec", "Overtake mode, lapping", 2, " s"]
+    ];
+    document.getElementById("rain-stages").innerHTML = R.phases.map(function (p) {
+      var st = STAGE_STYLE[p.name], f = p.fit || {}, c = f.coef || {};
+      var pct = (p.weight * 100).toFixed(p.weight * 100 % 1 ? 1 : 0);
+      var rows = COEF_ROWS.filter(function (r) { return c[r[0]] != null; }).map(function (r) {
+        return "<div><dt>" + r[1] + "</dt><dd>" + fmt(c[r[0]], r[2]) + r[3] + "</dd></div>";
+      }).join("");
+      return '<article class="rain-stage" style="--stage:' + st.color + '">' +
+        '<header><span class="rain-stage__pct">' + pct + "%</span>" +
+        '<span class="rain-stage__name">' + st.label + "</span></header>" +
+        '<p class="rain-stage__meta">' + (p.kind === "wet" ? "Intermediates" : "Slicks") + ", " + stageLaps(p) + "<br>" +
+        (f.n_drivers || "?") + " drivers, " + (f.n_laps || "?") + " clean laps used</p>" +
+        '<dl class="coef-readout rain-stage__coef">' + rows + "</dl>" +
+        '<ul class="rain-stage__notes">' + (f.bullets || []).map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" +
+        "</article>";
+    }).join("");
+
+    var rows = R.drivers.slice().reverse();
+    var offs = { "wet 1": -0.22, "dry": 0, "wet 2": 0.22 };
+    var series = [], whisk = [];
+    R.phases.forEach(function (p) {
+      var st = STAGE_STYLE[p.name];
+      var pts = [];
+      rows.forEach(function (d, i) {
+        var g = d.phases[p.name];
+        if (!g || g.gap == null) return;
+        pts.push({ value: [g.gap, i + offs[p.name]], name: d.name });
+        if (g.lo != null) whisk.push([i + offs[p.name], g.lo, g.hi, st.color]);
+      });
+      series.push({
+        name: st.label, type: "scatter", symbol: st.symbol, symbolSize: 9, z: 3, data: pts,
+        itemStyle: { color: st.color, borderColor: t.surface, borderWidth: 1 }
+      });
+    });
+    series.push({
+      type: "custom", silent: true, z: 2, data: whisk, encode: { x: [1, 2], y: 0 },
+      renderItem: function (params, api) {
+        var a = api.coord([api.value(1), api.value(0)]), b = api.coord([api.value(2), api.value(0)]);
+        var st = { stroke: whisk[params.dataIndex][3], lineWidth: 1.5, opacity: 0.8 }, h = 4; // [ a , b ]: a bar with a cap at each end
+        return { type: "group", children: [
+          { type: "line", shape: { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, style: st },
+          { type: "line", shape: { x1: a[0], y1: a[1] - h, x2: a[0], y2: a[1] + h }, style: st },
+          { type: "line", shape: { x1: b[0], y1: b[1] - h, x2: b[0], y2: b[1] + h }, style: st } ] };
+      }
+    });
+    series.push({
+      name: "Combined", type: "scatter", symbol: "path://M0,-1 L1,0 L0,1 L-1,0 Z", symbolSize: 13, z: 5,
+      data: rows.map(function (d, i) { return { value: [d.final, i], name: d.name }; }),
+      itemStyle: { color: t.ink }
+    });
+
+    var el = document.getElementById("c_rain");
+    el.style.height = (rows.length * 34 + 90) + "px";
+    var c = F1Charts.make(el);
+    c.setOption({
+      grid: { left: 8, right: 24, top: 36, bottom: 40, containLabel: true },
+      legend: { top: 0, right: 0, itemWidth: 12, itemHeight: 10, textStyle: { fontSize: 11, color: t.muted },
+                data: R.phases.map(function (p) { return STAGE_STYLE[p.name].label; }).concat(["Combined"]) },
+      xAxis: { type: "value", min: -0.5, name: "seconds behind the fastest driver in each stage  ( [ a, b ] = 95% range)",
+               nameLocation: "middle", nameGap: 28, axisLabel: { formatter: function (v) { return v < 0 ? "" : v; } }, splitLine: { lineStyle: { color: t.line, opacity: 0.5 } } },
+      yAxis: { type: "value", min: -0.5, max: rows.length - 0.5, interval: 1,
+               axisLabel: { fontSize: 11, customValues: rows.map(function (_, i) { return i; }),
+                            formatter: function (v) { return rows[Math.round(v)] ? rows[Math.round(v)].name : ""; } },
+               splitLine: { show: false }, axisTick: { show: false } },
+      tooltip: {
+        trigger: "item",
+        formatter: function (q) {
+          if (!q.data || q.data.name == null) return "";
+          var d = rows.filter(function (x) { return x.name === q.data.name; })[0];
+          if (!d) return "";
+          var lines = [d.name];
+          R.phases.forEach(function (p) {
+            var g = d.phases[p.name];
+            lines.push(STAGE_STYLE[p.name].label + ": " + (g && g.gap != null ? "+" + g.gap.toFixed(2) + " s" +
+              (g.lo != null ? "  [" + g.lo.toFixed(2) + ", " + g.hi.toFixed(2) + "]" : "") : "no clean laps"));
+          });
+          lines.push("<b>Combined: +" + d.final.toFixed(2) + " s (±" + d.final_ci.toFixed(2) + ")</b>");
+          return lines.join("<br>");
+        }
+      },
+      series: series
+    }, true);
+
+    drawRainViolins(R, R.drivers, t);
+    document.getElementById("rain-notes").innerHTML = (R.observations || []).map(function (x) {
+      return "<li>" + esc(x) + "</li>";
+    }).join("");
+  }
+
+  /* one violin per driver per stage: the laps the stage's fit used, with the fitted pace and its range on top */
+  function kde(v, grid) {
+    var n = v.length, mean = v.reduce(function (a, b) { return a + b; }, 0) / n;
+    var sd = Math.sqrt(v.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / (n - 1));
+    var h = 0.55 * sd * 1; // 0.55 x the lap-time spread
+    return grid.map(function (x) {
+      return v.reduce(function (a, b) { var z = (x - b) / h; return a + Math.exp(-0.5 * z * z); }, 0);
+    });
+  }
+
+  function drawRainViolins(R, rows, t) {
+    var host = document.getElementById("rain-violins");
+    host.innerHTML = "";
+    document.getElementById("rain-violin-sub").textContent =
+      "One shape per driver, in the same order in all three panels: the spread of the clean laps the stage's fit used. " +
+      "The diamond is the fitted pace and the bar its 95% range. Each panel has its own time axis (the dry laps are about 10 s faster), so compare drivers within a panel, not across panels.";
+    var teamOf = {}; rows.forEach(function (d) { teamOf[d.name] = d.team; });
+    var colors = F1Charts.driverColors(rows.map(function (d) { return d.name; }), teamOf);
+    R.phases.forEach(function (p, pi) {
+      var st = STAGE_STYLE[p.name];
+      var box = document.createElement("div");
+      box.className = "rain-violin" + (pi === 0 ? " rain-violin--first" : "");
+      box.innerHTML = '<p class="rain-violin__title"><b>' + st.label + "</b> " + (p.kind === "wet" ? "intermediates" : "slicks") + ", " + stageLaps(p) + "</p>" +
+        '<div class="season-chart" style="height:' + (rows.length * 26 + 56) + 'px"></div>';
+      host.appendChild(box);
+      var shapes = [], dots = [], marks = [], whisk = [], lo = Infinity, hi = -Infinity;
+      rows.forEach(function (d, i) {
+        var g = d.phases[p.name];
+        if (!g || !g.laps || !g.laps.length) return;
+        var v = g.laps, col = colors[d.name] || t.muted;
+        lo = Math.min(lo, Math.min.apply(null, v), g.pace_lo == null ? Infinity : g.pace_lo);
+        hi = Math.max(hi, Math.max.apply(null, v), g.pace_hi == null ? -Infinity : g.pace_hi);
+        v.forEach(function (x, k) { dots.push([x, i + (((k * 37) % 11) / 11 - 0.5) * 0.5]); });
+        if (v.length >= 3) {
+          var a = Math.min.apply(null, v), b = Math.max.apply(null, v), grid = [];
+          for (var k = 0; k < 60; k++) grid.push(a + (b - a) * k / 59);
+          var dens = kde(v, grid), m = Math.max.apply(null, dens);
+          shapes.push({ i: i, col: col, grid: grid, half: dens.map(function (z) { return z / m * 0.4; }) });
+        }
+        if (g.pace != null) marks.push([g.pace, i]);
+        if (g.pace_lo != null) whisk.push([i, g.pace_lo, g.pace_hi]);
+      });
+      var pad = (hi - lo) * 0.04, step = Math.max(1, Math.ceil((hi - lo + 2 * pad) / 4));
+      var x0 = Math.floor((lo - pad) / step) * step, x1 = Math.ceil((hi + pad) / step) * step;
+      var c = F1Charts.make(box.querySelector(".season-chart"));
+      c.setOption({
+        grid: { left: pi === 0 ? 8 : 6, right: 10, top: 6, bottom: 34, containLabel: pi === 0 },
+        xAxis: { type: "value", min: x0, max: x1, interval: step, name: "lap time  (s)", nameLocation: "middle", nameGap: 24,
+                 axisLabel: { hideOverlap: true, fontSize: 10 },
+                 splitLine: { lineStyle: { color: t.line, opacity: 0.5 } } },
+        yAxis: { type: "value", min: -0.5, max: rows.length - 0.5, inverse: true, interval: 1,
+                 axisLabel: { show: pi === 0, fontSize: 11, customValues: rows.map(function (_, i) { return i; }),
+                              formatter: function (v) { return rows[Math.round(v)] ? rows[Math.round(v)].name : ""; } },
+                 splitLine: { show: false }, axisTick: { show: false } },
+        tooltip: { show: false },
+        series: [
+          { type: "custom", silent: true, z: 1, data: shapes.map(function (_, k) { return k; }),
+            renderItem: function (params, api) {
+              var sh = shapes[params.dataIndex], pts = [];
+              sh.grid.forEach(function (x, k) { pts.push(api.coord([x, sh.i - sh.half[k]])); });
+              for (var k = sh.grid.length - 1; k >= 0; k--) pts.push(api.coord([sh.grid[k], sh.i + sh.half[k]]));
+              return { type: "polygon", shape: { points: pts }, style: { fill: sh.col, opacity: 0.55, stroke: sh.col, lineWidth: 1 } };
+            } },
+          { type: "scatter", data: dots, symbolSize: 3, large: true, z: 2, silent: true, itemStyle: { color: t.ink, opacity: 0.25 } },
+          { type: "custom", silent: true, z: 3, data: whisk, encode: { x: [1, 2], y: 0 },
+            renderItem: function (params, api) {
+              var a = api.coord([api.value(1), api.value(0)]), b = api.coord([api.value(2), api.value(0)]);
+              return { type: "line", shape: { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, style: { stroke: t.ink, lineWidth: 2.5 } };
+            } },
+          { type: "scatter", symbol: "diamond", symbolSize: 9, z: 4, data: marks, silent: true,
+            itemStyle: { color: "#fff", borderColor: t.ink, borderWidth: 1.5 } }
+        ]
+      }, true);
+    });
+  }
+
   /* ---------- insights ---------- */
   function fillInsights() {
     var list = RACE.insights || [];
@@ -305,8 +506,8 @@
   // the fitted size of each effect, pulled from the chosen fit's coefficients —
   // shown next to the panel title so the picture carries its own answer.
   function signed(v, dp, unit) { return (v >= 0 ? "+" : "") + v.toFixed(dp) + (unit || ""); }
-  function panelSub(key, panel) {
-    var c = RACE.coef || {};
+  function panelSub(key, panel, coef) {
+    var c = coef || RACE.coef || {};
     if (key === "tyre") {
       if (panel && panel.mode === "per_compound") {
         var parts = ["SOFT", "MEDIUM", "HARD"].map(function (g) {
@@ -356,24 +557,33 @@
     var ex = EXPLAIN && EXPLAIN.races ? EXPLAIN.races[RACE.race_id] : null;
     if (!ex) { host.innerHTML = '<p class="t-note">No fitted-effect detail for this race.</p>'; return; }
     host.innerHTML = "";
+    var R = RACE.rain_phases;
+    if (R && ex.stages) {
+      host.className = "";   // the stage grids below are the grids
+      // rain-dry-rain: each stage has its own fit, so each gets its own set of panels
+      ex.stages.forEach(function (st, i) {
+        var ph = R.phases[i], head = document.createElement("h3");
+        head.className = "t-h3 explain-stage";
+        head.textContent = STAGE_STYLE[st.name].label + " (" + stageLaps(ph) + ")";
+        host.appendChild(head);
+        var grid = document.createElement("div");
+        grid.className = "explain-grid";
+        host.appendChild(grid);
+        drawPanelSet(grid, st.panels, ph.fit.coef, "s" + i + "_");
+      });
+      return;
+    }
+    drawPanelSet(host, ex.panels, RACE.coef, "");
+  }
+
+  function drawPanelSet(host, panels, coef, idp) {
     PANELS.forEach(function (p) {
-      var panel = ex.panels[p[0]];
-      var sub = panelSub(p[0], panel);
-      // The stat line ("fight -0.21  lapping -0.03 s") used to be an
-      // ECharts-internal title, positioned in canvas-local coordinates —
-      // it could never reliably line up with the plain-HTML <h3> above it,
-      // which is why it kept drifting (too close to the edge, floating
-      // over the plot, not aligned with the panel title...). Rendering it
-      // as a normal HTML element between the two means it shares the same
-      // card padding as the h3 and is aligned with it by construction.
+      var panel = panels[p[0]];
+      if (idp && p[0] === "compound") return;   // one tyre class per stage: no offset to show
+      // overtake mode never switches on in a stage run under the wet-weather lockout: nothing to compare
+      if (idp && p[0] === "overtake" && !(panel && (panel.groups || []).some(function (g) { return g.on && g.resid.length; }))) return;
+      var sub = panelSub(p[0], panel, coef);
       var subHtml = sub ? '<div class="explain-panel__sub">' + esc(sub) + "</div>" : "";
-      // Same reasoning as the stat line above, applied to the y-axis unit
-      // label: ECharts' rotated yAxis.name + containLabel has proven
-      // unreliable across three different attempts (invisible off-canvas,
-      // floating unaligned with the axis, overlapping the tick numbers
-      // with wasted margin beside it) — the interaction itself is the
-      // problem, not any one set of pixel values. A plain CSS-rotated
-      // overlay outside the canvas is fully predictable instead.
       var axisLabel = AXIS_UNIT[p[0]] || "";
       var axisLabelHtml = axisLabel
         ? '<div class="explain-axis-label">' + esc(axisLabel) + "</div>" : "";
@@ -381,7 +591,7 @@
       card.className = "explain-panel";
       card.innerHTML = '<h3 class="explain-panel__t">' + p[1] + "</h3>" + subHtml +
         '<div class="explain-chart-wrap">' + axisLabelHtml +
-        '<div class="explain-chart" id="ex_' + p[0] + '"></div></div>';
+        '<div class="explain-chart" id="ex_' + idp + p[0] + '"></div></div>';
       host.appendChild(card);
       var el = card.querySelector(".explain-chart");
       if (p[0] === "compound") drawCompound(el, panel);
@@ -580,11 +790,13 @@
     F1Charts.onReady(function () {
       if (!RACE) return;
       drawPace();
+      drawRain();
       drawWet();
       drawVariantSpread();
       drawExplainers();
     });
     drawPace();
+    drawRain();
     drawWet();
     drawVariantSpread();
     drawExplainers();

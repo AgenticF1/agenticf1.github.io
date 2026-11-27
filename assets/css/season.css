@@ -269,3 +269,30 @@
 /* race page: wet-start section — one card per tyre group */
 .wet-group { margin-top: var(--space-6, 2.5rem); }
 .wet-group > .t-h3 { margin-bottom: var(--space-3); }
+
+/* race page: rain-dry-rain three-stage section */
+.rain-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); }
+.rain-stage {
+  display: flex; flex-direction: column; gap: var(--space-2); min-width: 0;
+  padding: var(--space-4); border: 1px solid var(--line); border-top: 3px solid var(--stage); border-radius: 8px;
+}
+.rain-stage header { display: flex; align-items: baseline; gap: var(--space-3); }
+.rain-stage__pct { font-size: var(--step-2, 1.5rem); font-weight: 600; line-height: 1.1; }
+.rain-stage__name { font-size: var(--step-0); }
+.rain-stage__meta { margin: 0; font-family: var(--font-mono); font-size: var(--step--1); color: var(--ink-muted); }
+.rain-stage__coef { margin: 0; }
+.rain-stage__notes { margin: 0; padding-left: 1.1em; font-size: var(--step--1); line-height: 1.5; color: var(--ink-muted); }
+.rain-stage__notes li + li { margin-top: var(--space-2); }
+.rain-violins {
+  --w: min(72rem, 95vw);
+  width: var(--w);
+  margin-inline: calc((100% - var(--w)) / 2);
+  display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.rain-violin { min-width: 0; }
+.rain-violin__title { font-size: var(--step--1); color: var(--ink-muted); margin: 0 0 var(--space-2) 0; }
+.rain-violin__title b { color: var(--ink); }
+@media (max-width: 52rem) { .rain-violins { grid-template-columns: 1fr; width: 100%; margin-inline: 0; } }
+
+.explain-stage { margin: 1.75rem 0 0.75rem; }

@@ -10,7 +10,8 @@ one compact JSON:
     agentic_f1_project_page/data/race-explainers-<year>.json
 
 Run from the repo root:
-    conda run -n basic python agentic_f1_project_page/build_race_explainers.py
+    conda run -n basic python agentic_f1_project_page/build_race_explainers.py [race_id ...]
+(race ids given: only those are refit, the rest of the file is kept)
 
 Note: for the 3 races whose chosen variant is a front-runner (top_n) fit, the
 panels here show the full-field refit — the term *shapes* are the same; the
@@ -227,7 +228,31 @@ def _compound_panel(deg_df):
          "low_support": False, "is_ref": c == ref} for c in present]}
 
 
-def build(year: int = YEAR) -> dict:
+def _panels(df, label):
+    """The model-term panels for one lap set, refit with the variant `label` (<mode>_<traffic>_<scope>_<shape>)."""
+    deg = "per_compound" if label.startswith("per_compound") else "shared"
+    parts = label[len(deg) + 1:].split("_")
+    traffic, shape = parts[0], parts[-1]
+    model, fn, mdf, X, si, extra = fit_pace_model(df, degradation_mode=deg, traffic_mode=traffic, degradation_shape=shape)
+    return {
+        "tyre": _tyre_panel(mdf, X, model, fn, si, extra),
+        "fuel": _linear_panel(mdf, X, model, fn, si, "laps_remaining"),
+        "temp": _linear_panel(mdf, X, model, fn, si, "track_temperature"),
+        "traffic": _traffic_panel(mdf, X, model, fn, si),
+        "overtake": _overtake_panel(mdf, X, model, fn),
+        "compound": {"reference": None, "bars": []},
+    }
+
+
+def _stage_panels(pkl):
+    """Rain-dry-rain race: one panel set per stage, each from that stage's own laps and variant."""
+    info = json.loads((REPO_ROOT / "analysis_out" / pkl.stem / "rain_phases" / "phases.json").read_text())
+    return [{"name": p["name"], "variant": p["variant"],
+             "panels": _panels(load_clean_race(pkl, wet_policy=p["policy"])[1], p["variant"])}
+            for p in info["phases"]]
+
+
+def build(year: int = YEAR, only: list[str] | None = None) -> dict:
     cur = REPO_ROOT / "analysis_out" / f"season_{year}_pace_curated"
     chosen = pd.read_csv(cur / "chosen_variant.csv")
     pkl_dir = REPO_ROOT / "race_data" / str(year)
@@ -235,6 +260,8 @@ def build(year: int = YEAR) -> dict:
     out = {}
     for _, row in chosen.iterrows():
         rid = row["race_id"]
+        if only and rid not in only:
+            continue
         pkl = pkl_dir / f"{rid}.pkl"
         if not pkl.exists():
             print(f"  skip {rid} — no pkl")
@@ -262,12 +289,18 @@ def build(year: int = YEAR) -> dict:
                                              .fits[row["chosen_label"]].degradation_df),
             },
         }
+        if (REPO_ROOT / "analysis_out" / rid / "rain_phases" / "phases.json").exists():
+            out[rid]["stages"] = _stage_panels(pkl)
     return out
 
 
 def main() -> None:
-    data = {"season": YEAR, "races": build(YEAR)}
+    only = sys.argv[1:]  # race ids to refresh; the others are kept from the existing file
     dst = SITE / "data" / f"race-explainers-{YEAR}.json"
+    races = build(YEAR, only)
+    if only and dst.exists():
+        races = {**json.loads(dst.read_text())["races"], **races}
+    data = {"season": YEAR, "races": races}
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(json.dumps(data, separators=(",", ":")))
     print(f"\nWrote {dst.relative_to(REPO_ROOT)}  "

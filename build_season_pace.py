@@ -37,10 +37,11 @@ from pace_model.wet_phase import GROUP_LABELS  # noqa: E402
 # displayed fit is not the ordinary one, keyed by pace_model.wet's per-race default policy
 WET_POLICY_NOTES = {
     "dry_only": "Dry laps only. The pace fit does not use laps 1 to 9, because the race started wet.",
+    "rain_combined": "Wet, dry, wet race. The pace shown combines three separate fits: the wet start (laps 1 to 14), the dry stage (laps 23 to 57) and the late shower (laps 66 to 72), weighted by their share of those laps (25% / 62.5% / 12.5%), the same for every driver. The laps around each tyre change are removed. The what-if page uses the dry stage only.",
     "clean_air_subset": "Russell and Hadjar are fitted on their clean-air laps only, because both spent the race in traffic. Every other driver uses all clean laps.",
 }
 # short tag after the date on the season page's race list, same keys
-WET_POLICY_LABELS = {"dry_only": "dry laps only", "clean_air_subset": "clean-air fit for two drivers"}
+WET_POLICY_LABELS = {"dry_only": "dry laps only", "rain_combined": "three-stage rain fit", "clean_air_subset": "clean-air fit for two drivers"}
 SITE = REPO_ROOT / "agentic_f1_project_page"
 YEAR = 2026
 
@@ -202,6 +203,75 @@ def _wet_start(rid: str, ao: Path) -> dict | None:
     return {"first_lap": int(laps["lap"].min()), "last_lap": int(laps["lap"].max()), "groups": groups}
 
 
+def _final_pace_race_ids(ao: Path) -> list[str]:
+    return sorted(p.parent.parent.name for p in ao.glob("*/rain_phases/final_pace.csv"))
+
+
+def _apply_final_pace(drv: pd.DataFrame, tm: pd.DataFrame, ao: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """For a rain-dry-rain race, show pace_model.rain_final's three-stage combined pace instead of the single
+    combined-laps fit. The gap and its interval are the combined ones; the lap time is the dry stage's fastest
+    plus that gap, so the page's absolute axis and percentages stay meaningful. Teammate deltas and team pace
+    are recomputed from it; every other column (consistency, extrapolation flags) stays from the standard fit."""
+    drv, tm = drv.copy(), tm.copy()
+    for rid in _final_pace_race_ids(ao):
+        f = pd.read_csv(ao / rid / "rain_phases" / "final_pace.csv", dtype={"driver_number": str}).set_index("driver_number")
+        ref = pd.read_csv(ao / f"{rid}__rain_dry" / "pace_by_driver.csv")["pure_pace"].min()
+        m = (drv["race_id"] == rid) & drv["driver_number"].isin(f.index)
+        num = drv.loc[m, "driver_number"]
+        pace = ref + num.map(f["delta_to_fastest"])
+        half = num.map(f["ci_half"])
+        drv.loc[m, "pure_pace"], drv.loc[m, "ci_low"], drv.loc[m, "ci_high"] = pace, pace - half, pace + half
+        drv.loc[m, "delta_to_fastest"] = pace - pace.min()
+        sub = drv[m]
+        mate = sub.groupby("team")["pure_pace"].transform(lambda s: (s.sum() - s) / (len(s) - 1) if len(s) > 1 else np.nan)
+        drv.loc[m, "delta_to_teammate"] = sub["pure_pace"] - mate
+        drv.loc[m, "team_pace"] = sub.groupby("team")["pure_pace"].transform("mean")
+        t = sub.groupby("team")["pure_pace"].mean()
+        tm_m = tm["race_id"] == rid
+        tm.loc[tm_m, "team_pace"] = tm.loc[tm_m, "team"].map(t)
+        tm.loc[tm_m, "delta_to_fastest"] = tm.loc[tm_m, "team_pace"] - tm.loc[tm_m, "team_pace"].min()
+    return drv, tm
+
+
+def _rain_phases(rid: str, ao: Path, notes: dict, stage_notes: dict) -> dict | None:
+    """The three-stage fit for a rain-dry-rain race (pace_model.rain_final's tables), or None."""
+    d = ao / rid / "rain_phases"
+    if not (d / "final_pace.csv").exists():
+        return None
+    info = json.loads((d / "phases.json").read_text())
+    f = pd.read_csv(d / "final_pace.csv", dtype={"driver_number": str}).sort_values("delta_to_fastest")
+    names = [p["name"] for p in info["phases"]]
+    laps = pd.read_csv(d / "phase_laps.csv", dtype={"driver_number": str})
+    fits = {p["name"]: pd.read_csv(ao / f"{rid}__{p['policy']}" / "pace_by_driver.csv", dtype={"driver_number": str}).set_index("driver_number")
+            for p in info["phases"]}
+
+    def _stage(r, n):
+        if pd.isna(r[f"delta_{n}"]):
+            return None
+        fit = fits[n].loc[r["driver_number"]]
+        mine = laps[(laps["phase"] == n) & (laps["driver_number"] == r["driver_number"])]["lap_duration"]
+        return {"gap": _f(r[f"delta_{n}"]), "lo": _f(r[f"ci_lo_{n}"]), "hi": _f(r[f"ci_hi_{n}"]),
+                "pace": _f(fit["pure_pace"]), "pace_lo": _f(fit["ci_low"]), "pace_hi": _f(fit["ci_high"]),
+                "laps": [round(float(v), 2) for v in mine]}
+    for ph in info["phases"]:
+        mine = laps[laps["phase"] == ph["name"]]
+        coef = pd.read_csv(ao / f"{rid}__{ph['policy']}" / "coef_summary.csv").set_index("metric")["value"]
+        ph["fit"] = {
+            "n_drivers": int(mine["driver_number"].nunique()), "n_laps": int(len(mine)),
+            "first_lap": int(mine["lap"].min()), "last_lap": int(mine["lap"].max()),
+            "coef": {k: _f(v) for k, v in coef.items() if pd.notna(v)},
+            "bullets": stage_notes.get(rid, {}).get(ph["name"], []),
+        }
+    drivers = []
+    for r in f.to_dict("records"):
+        drivers.append({
+            "num": r["driver_number"], "name": r["driver_name"], "team": r["team"],
+            "final": _f(r["delta_to_fastest"]), "final_ci": _f(r["ci_half"]),
+            "phases": {n: _stage(r, n) for n in names},
+        })
+    return {**info, "drivers": drivers, "observations": notes.get(rid, [])}
+
+
 def build(year: int = YEAR) -> dict:
     ao = REPO_ROOT / "analysis_out"
     cur = ao / f"season_{year}_pace_curated"
@@ -225,6 +295,11 @@ def build(year: int = YEAR) -> dict:
     chosen = pd.read_csv(cur / "chosen_variant.csv").set_index("race_id")
 
     drv["driver_number"] = drv["driver_number"].astype(str)
+    drv, tm = _apply_final_pace(drv, tm, ao)
+    phase_notes_path = SITE / "data" / f"rain_phase_notes_{year}.json"
+    phase_notes = json.loads(phase_notes_path.read_text()) if phase_notes_path.exists() else {}
+    stage_notes_path = SITE / "data" / f"rain_stage_fits_{year}.json"
+    stage_notes = json.loads(stage_notes_path.read_text()) if stage_notes_path.exists() else {}
     race_ids = list(chosen.index)
 
     races = []
@@ -277,6 +352,7 @@ def build(year: int = YEAR) -> dict:
             "note": WET_POLICY_NOTES.get(RACE_DEFAULT_WET_POLICY.get(rid)),
             "note_label": WET_POLICY_LABELS.get(RACE_DEFAULT_WET_POLICY.get(rid)),
             "wet_start": _wet_start(rid, ao),
+            "rain_phases": _rain_phases(rid, ao, phase_notes, stage_notes),
             "tyre_age_laps_remaining_corr": _f(sel.get("tyre_age_laps_remaining_corr")),
             "top_n": [num_to_name.get(str(n), str(n)) for n in (sel.get("top_n_ids") or [])],
             "pace": _race_pace_rows(gd),

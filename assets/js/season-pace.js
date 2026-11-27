@@ -114,8 +114,7 @@
             return d.name + "<br>season average · " + pctFmt(d.season_pct) + " · " + fmt(d.season_gap) + " s";
           }
           var r = DATA.races[p.value[0]], g = d.gaps[r.race_id] || {};
-          return d.name + " — " + r.name + "<br>" + pctFmt(g.pct) + " off fastest · " + fmt(g.s) + " s" +
-            (r.note ? "<br><i>" + r.note + "</i>" : "");
+          return d.name + " — " + r.name + "<br>" + pctFmt(g.pct) + " off fastest · " + fmt(g.s) + " s";
         }
       },
       series: [{
