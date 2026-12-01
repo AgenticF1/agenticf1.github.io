@@ -42,6 +42,83 @@ WET_POLICY_NOTES = {
 }
 # short tag after the date on the season page's race list, same keys
 WET_POLICY_LABELS = {"dry_only": "dry laps only", "rain_combined": "three-stage rain fit", "clean_air_subset": "clean-air fit for two drivers"}
+# A race whose displayed pace is one of pace_model.unhindered's fits, published next to the 16 variants as
+# pace_variants/<variant>/ (python -m pace_model.unhindered <pkl> --closeness-from retained --as-variant).
+# Pace, team pace, intervals and the parameter panel come from it; selection.json and the 16-variant comparison stay.
+PACE_OVERRIDES = {
+    "2026-11-29_Qatar_Race": {"variant": "unhindered_retained", "laps": "unhindered_pace_closeness_retained/laps.csv"},
+}
+
+# Las Vegas: the whole field was too close for the whole-lap fit, so the pace shown is the five-part fit
+# (session_specific_analysis/2026-11-22_vegas_mini_sectors: a driver's lap is the sum of five parts of the track, each fitted
+# with its own dirty-air / tow effect). Replaces pace, intervals and the team rows; the parameter panel stays the whole-lap fit.
+FIVE_PART_FITS = {
+    "2026-11-22_United_States_Race": {
+        "csv": REPO_ROOT / "session_specific_analysis" / "2026-11-22_vegas_mini_sectors" / "clean_pace_final.csv",
+        "label": "track-specific fit",
+        "note": ('We made a track-specific adaptation for this race. See '
+                 '<a href="blog/2026-11-26-yo-yo-racing-vegas.html">Yo-yo racing in Las Vegas</a>.'),
+    },
+}
+
+
+def _apply_variant_override(drv: pd.DataFrame, tm: pd.DataFrame, ao: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    drv, tm = drv.copy(), tm.copy()
+    for rid, o in PACE_OVERRIDES.items():
+        vdir = ao / rid / "pace_variants" / o["variant"]
+        if not vdir.exists():
+            continue
+        v = pd.read_csv(vdir / "pace_by_driver.csv", dtype={"driver_number": str}).set_index("driver_number")
+        vt = pd.read_csv(vdir / "pace_by_team.csv").set_index("team")
+        drv = drv[~((drv["race_id"] == rid) & ~drv["driver_number"].isin(v.index))]
+        tm = tm[~((tm["race_id"] == rid) & ~tm["team"].isin(vt.index))]
+        m = drv["race_id"] == rid
+        num = drv.loc[m, "driver_number"]
+        for col in ("pure_pace", "ci_low", "ci_high", "delta_to_fastest", "delta_to_teammate", "team_pace", "compound_extrapolated"):
+            if col in v.columns:
+                drv.loc[m, col] = num.map(v[col])
+        tmm = tm["race_id"] == rid
+        for col in ("team_pace", "delta_to_fastest", "n_drivers", "low_support"):
+            tm.loc[tmm, col] = tm.loc[tmm, "team"].map(vt[col])
+    return drv, tm
+
+
+def _apply_five_part(drv: pd.DataFrame, tm: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    drv, tm = drv.copy(), tm.copy()
+    for rid, o in FIVE_PART_FITS.items():
+        if not o["csv"].exists():
+            continue
+        f = pd.read_csv(o["csv"]).set_index("driver")
+        keep = ~((drv["race_id"] == rid) & ~drv["driver_name"].isin(f.index))
+        drv = drv[keep]
+        m = drv["race_id"] == rid
+        names = drv.loc[m, "driver_name"]
+        pace = names.map(f["pace_5zone"])
+        half = names.map(f["ci95_halfwidth_5zone"])
+        drv.loc[m, "pure_pace"], drv.loc[m, "ci_low"], drv.loc[m, "ci_high"] = pace, pace - half, pace + half
+        drv.loc[m, "delta_to_fastest"] = pace - pace.min()
+        sub = drv[m]
+        mate = sub.groupby("team")["pure_pace"].transform(lambda x: (x.sum() - x) / (len(x) - 1) if len(x) > 1 else np.nan)
+        drv.loc[m, "delta_to_teammate"] = sub["pure_pace"] - mate
+        drv.loc[m, "team_pace"] = sub.groupby("team")["pure_pace"].transform("mean")
+        t = sub.groupby("team")["pure_pace"].mean()
+        tmm = tm["race_id"] == rid
+        tm.loc[tmm, "team_pace"] = tm.loc[tmm, "team"].map(t)
+        tm.loc[tmm, "delta_to_fastest"] = tm.loc[tmm, "team_pace"] - tm.loc[tmm, "team_pace"].min()
+    return drv, tm
+
+
+def _override_coef(rid: str, ao: Path) -> dict:
+    vdir = ao / rid / "pace_variants" / PACE_OVERRIDES[rid]["variant"]
+    cs = pd.read_csv(vdir / "coef_summary.csv").set_index("metric")["value"].to_dict()
+    out = {k: _f(v) for k, v in cs.items() if _f(v) is not None}
+    tg = vdir / "tyre_deg_by_group.csv"
+    if tg.exists():
+        for _, g in pd.read_csv(tg).iterrows():
+            out[f"tyre_deg_slope_{g['group']}"] = _f(g["slope_at_median_age_sec_per_lap"])
+    return out
+
+
 SITE = REPO_ROOT / "agentic_f1_project_page"
 YEAR = 2026
 
@@ -69,7 +146,16 @@ def _f(v):
     return round(v, 5)
 
 
+RACE_NAMES = {"2026-05-03_United_States_Race": "Miami", "2026-05-02_United_States_Sprint": "Miami", "2026-11-22_United_States_Race": "Las Vegas"}   # the Vegas race id still carries the country
+
+
 def _country(race_id: str) -> str:
+    if race_id in RACE_NAMES:
+        return RACE_NAMES[race_id]
+    return _country_from_id(race_id)
+
+
+def _country_from_id(race_id: str) -> str:
     # "2026-07-19_Belgium_Race" -> "Belgium"; "United_States" -> "United States"
     mid = race_id.split("_", 1)[1].rsplit("_", 1)[0]
     return mid.replace("_", " ")
@@ -296,6 +382,8 @@ def build(year: int = YEAR) -> dict:
 
     drv["driver_number"] = drv["driver_number"].astype(str)
     drv, tm = _apply_final_pace(drv, tm, ao)
+    drv, tm = _apply_variant_override(drv, tm, ao)
+    drv, tm = _apply_five_part(drv, tm)
     phase_notes_path = SITE / "data" / f"rain_phase_notes_{year}.json"
     phase_notes = json.loads(phase_notes_path.read_text()) if phase_notes_path.exists() else {}
     stage_notes_path = SITE / "data" / f"rain_stage_fits_{year}.json"
@@ -310,6 +398,9 @@ def build(year: int = YEAR) -> dict:
         raw_cs = coef.loc[rid].to_dict() if rid in coef.index else {}
         cs = {k: _f(v) for k, v in raw_cs.items()
               if k not in _drop and isinstance(v, (int, float, np.floating)) and _f(v) is not None}
+        override = PACE_OVERRIDES.get(rid) if (ao / rid / "pace_variants" / PACE_OVERRIDES.get(rid, {}).get("variant", "-")).exists() else None
+        if override:
+            cs = _override_coef(rid, ao)
         variants, sens = _variant_analysis(rid, ao)
         # authoritative "does the choice matter": we moved off the default set, or
         # the field genuinely reorders (typical driver shifts more than a place).
@@ -349,8 +440,10 @@ def build(year: int = YEAR) -> dict:
             "sensitivity": sens,
             "coef": cs,
             "insights": insights.get(rid, []),
-            "note": WET_POLICY_NOTES.get(RACE_DEFAULT_WET_POLICY.get(rid)),
-            "note_label": WET_POLICY_LABELS.get(RACE_DEFAULT_WET_POLICY.get(rid)),
+            "note": (FIVE_PART_FITS[rid]["note"] if rid in FIVE_PART_FITS
+                     else WET_POLICY_NOTES.get(RACE_DEFAULT_WET_POLICY.get(rid))),
+            "note_label": (FIVE_PART_FITS[rid]["label"] if rid in FIVE_PART_FITS
+                           else WET_POLICY_LABELS.get(RACE_DEFAULT_WET_POLICY.get(rid))),
             "wet_start": _wet_start(rid, ao),
             "rain_phases": _rain_phases(rid, ao, phase_notes, stage_notes),
             "tyre_age_laps_remaining_corr": _f(sel.get("tyre_age_laps_remaining_corr")),

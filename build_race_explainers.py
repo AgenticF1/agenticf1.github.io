@@ -40,6 +40,7 @@ YEAR = 2026
 MAX_POINTS = 160          # per panel — enough to read the cloud, small on the wire
 RNG = np.random.default_rng(0)
 
+UNHINDERED_RACES = {"2026-11-29_Qatar_Race"}   # keep in step with build_season_pace.PACE_OVERRIDES
 COMPOUND_ORDER = ["SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"]
 
 
@@ -270,10 +271,18 @@ def build(year: int = YEAR, only: list[str] | None = None) -> dict:
         traffic = row["traffic_choice"]
         shape = row["degradation_shape_choice"]
         print(f"  {rid}  ({deg} / {traffic} / {shape})")
-        _race, df, _nm, _tm, _dg = load_clean_race(pkl)
-        model, fn, mdf, X, si, extra = fit_pace_model(
-            df, degradation_mode=deg, traffic_mode=traffic, degradation_shape=shape,
-        )
+        if rid in UNHINDERED_RACES:   # panels of the unhindered-pace fit (held-up laps out, closeness from the retained laps)
+            from pace_model.unhindered import fit_unhindered
+            fin = fit_unhindered(pkl, degradation_mode=deg, degradation_shape=shape, traffic_mode=traffic,
+                                 closeness_from="retained", n_boot=0)["final"]
+            model, fn, mdf, X, si, extra = fin.model, fin.feature_names, fin.model_df, fin.X, fin.scale_info, fin.extra
+            compound_df = fin.degradation_df
+        else:
+            _race, df, _nm, _tm, _dg = load_clean_race(pkl)
+            model, fn, mdf, X, si, extra = fit_pace_model(
+                df, degradation_mode=deg, traffic_mode=traffic, degradation_shape=shape,
+            )
+            compound_df = load_or_fit_variants(pkl, [row["chosen_label"]], verbose=False).fits[row["chosen_label"]].degradation_df
         out[rid] = {
             "degradation_mode": extra["degradation_mode"],
             "traffic_mode": extra["traffic_mode"],
@@ -285,8 +294,7 @@ def build(year: int = YEAR, only: list[str] | None = None) -> dict:
                 "temp": _linear_panel(mdf, X, model, fn, si, "track_temperature"),
                 "traffic": _traffic_panel(mdf, X, model, fn, si),
                 "overtake": _overtake_panel(mdf, X, model, fn),
-                "compound": _compound_panel(load_or_fit_variants(pkl, [row["chosen_label"]], verbose=False)
-                                             .fits[row["chosen_label"]].degradation_df),
+                "compound": _compound_panel(compound_df),
             },
         }
         if (REPO_ROOT / "analysis_out" / rid / "rain_phases" / "phases.json").exists():

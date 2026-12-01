@@ -28,6 +28,12 @@
   // shared geometry so the driver heatmap and the team chart line their race
   // columns up exactly, and so their columns scroll at the same width.
   var COL_W = 34;
+  // squeeze the columns so the whole season fits the container (no horizontal scroller);
+  // only fall back to scrolling when they would drop below a legible width
+  function colWidth(el, axisW, ncols, rightPad) {
+    var avail = el.clientWidth - axisW - rightPad - 4;
+    return Math.max(16, Math.min(COL_W, Math.floor(avail / ncols)));
+  }
   function raceCats() {
     return DATA.races.map(function (r) { return (r.short || r.name) + (r.note ? "*" : ""); }).concat(["", "Season"]);
   }
@@ -86,7 +92,7 @@
       series: []
     }, true);
 
-    split.setBodyMinWidth(cats.length * COL_W + rightPad);
+    split.setBodyMinWidth(cats.length * colWidth(el, 118, cats.length, rightPad) + rightPad);
     split.body.setOption({
       grid: { left: 4, right: rightPad, top: gridTop, bottom: gridBottom, containLabel: false },
       xAxis: {
@@ -233,7 +239,7 @@
       series: []
     }, true);
 
-    split.setBodyMinWidth(cats.length * COL_W + rightPad);
+    split.setBodyMinWidth(cats.length * colWidth(el, 56, cats.length, rightPad) + rightPad);
     split.body.setOption({
       grid: { left: 4, right: rightPad, top: gridTop, bottom: gridBottom, containLabel: false },
       tooltip: {

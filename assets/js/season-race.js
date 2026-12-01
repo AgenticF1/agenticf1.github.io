@@ -21,7 +21,7 @@
     document.getElementById("r-title").textContent = RACE.name + " — race pace";
     document.title = RACE.name + " race pace — AgenticF1";
     var note = document.getElementById("r-note");
-    if (note) { note.textContent = RACE.note || ""; note.hidden = !RACE.note; }
+    if (note) { note.innerHTML = RACE.note || ""; note.hidden = !RACE.note; }
     document.getElementById("r-whatif").href =
       "pace-whatif.html#race=" + encodeURIComponent(RACE.race_id);
   }
