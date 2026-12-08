@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../assets/js/analytics.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abu Dhabi McLaren Strategy Review: The Least &quot;Team&quot; Strategy May Have Been the Best Way to Win WCC P3 — AgenticF1</title>
+<meta name="description" content="Swap on lap 45 to fight for the win, or never swap to lock in WCC P3. We re-ran McLaren's Abu Dhabi strategy calls with the race simulator.">
+<script>
+  try {
+    var m = localStorage.getItem("theme");
+    if (m === "light" || m === "dark") document.documentElement.setAttribute("data-theme", m);
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/layout.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/blog.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js"></script>
+<script src="../assets/js/charts.js"></script>
+<style>
+  .article .figure { margin-top: var(--space-4); }
+  .article .figure + :is(p, .t-note, ul, ol) { margin-top: var(--space-4); }
+  .article li + li { margin-top: var(--space-2); }
+  .article > section + section { margin-top: var(--space-5); }
+  .article > section + section > .section-head:first-child { margin-top: 0; }
+  .article > p + section, .article > figure + p + section { margin-top: var(--space-5); }
+  .tbl-wrap { table-layout: fixed; min-width: 760px; font-size: var(--step--1); }
+  .tbl-wrap th { text-transform: none; letter-spacing: 0; white-space: normal; line-height: 1.25; vertical-align: bottom; padding-block: 8px; }
+  .tbl-wrap td { white-space: normal; line-height: 1.3; vertical-align: top; }
+  .tbl-wrap td:not(.l) { font-variant-numeric: tabular-nums; }
+</style>
+<script src="../assets/js/theme.js" defer></script>
+<script src="../assets/js/nav.js" defer></script>
+<script src="../assets/js/toc.js" defer></script>
+</head>
+<body>
+<div class="page">
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-title" href="../index.html">AgenticF1</a>
+      <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="../index.html">Blogs</a>
+        <a href="../season-pace.html">Season pace</a>
+        <a href="../about.html">About</a>
+        <button class="btn theme-toggle" data-theme-toggle type="button" aria-label="Change theme">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="8" cy="8" r="3.2"/>
+            <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M13 3l-1.4 1.4M4.4 11.6L3 13" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="site-main">
+    <div class="container">
+      <div class="with-rail">
+        <aside class="with-rail__rail">
+          <nav class="toc" data-toc data-toc-source=".article" data-toc-title="On this page"></nav>
+        </aside>
+        <article class="article center">
+
+          <header class="article__header">
+            <p class="t-eyebrow">RACE · ABU DHABI 2026</p>
+            <h1 class="t-h1 article__title">Abu Dhabi McLaren Strategy Review: The Least "Team" Strategy May Have Been the Best Way to Win WCC P3</h1>
+            <p class="article__byline"><span>2026-12-07</span><span>Agentic F1</span><span>~10 min read</span></p>
+          </header><p>Abu Dhabi Grand Prix, lap 31: Norris locks up and pits straight away. A lap later the team calls Piastri in; he says he can keep going. Three laps later (lap 34) Piastri pits and rejoins behind Norris. Then comes the VSC, and when it ends the gap between them is about 3.6s. Lap 42: 3.28s. Lap 48: 1.58s. Lap 52: the team orders the swap and Piastri takes the lead. By lap 54, Norris has been passed by Verstappen and then Antonelli. On lap 57, the leader Piastri is passed by Verstappen. The WCC P3 margin is now down to 1 point. On the same lap, Norris goes off track fighting Russell, and the team tells him not to give the place back. Even though Norris handed back the time he gained, the stewards, following this year's precedent, gave him a 5s penalty. McLaren rode the whole swing: P4 -&gt; P3 -&gt; P4.</p><figure class="figure card"><h3 class="t-h3">The closing stage for both McLarens</h3><div id="c_story" class="chart" style="height:250px"></div></figure><p>In a one-stop-versus-two-stop strategy race, McLaren led the field at one point and seemed to "lose everything" by the end, through two controversies: an intra-team undercut and an intra-team swap. Using race data and our simulator, we revisit both. What would McLaren's best strategy have been?</p><section><div class="section-head" id="s0" data-toc-label="Driver pace and the tyre model at the Abu Dhabi Grand Prix"><p class="t-eyebrow">Section 0</p><h2 class="t-h2">Driver pace and the tyre model at the Abu Dhabi Grand Prix</h2></div><p>Unlike most races this year, which had barely any tyre degradation, this one degraded by a remarkable 0.08-0.09s per lap. New softs were 0.5-0.6s per lap quicker than new mediums.</p><p>So on the full-race pure pace model, the two McLarens were essentially dead level with Antonelli, Russell was about 0.13s behind, and Verstappen was 0.21s off over the race as a whole—though on softs in the final stint, Verstappen had a clear compound advantage. As for Norris being about 0.34s per lap slower than Piastri on mediums before the swap, most of that (about 0.26s/lap) comes from the 3-lap tyre age gap between them. There was almost nothing between the two drivers themselves.</p><figure class="figure card"><h3 class="t-h3">Full-race pure pace, gap to McLaren (s/lap)</h3><div id="c_pace" class="chart" style="height:230px"></div></figure><p>What really decided the closing stage was McLaren's mediums hitting a clear tyre cliff late in the race: the data shows plainly that only the two McLarens' mediums fell off a cliff after 21 laps, while the Mercedes and Red Bull softs held steady all the way. With the cliff correction in, once McLaren's mediums reach a tyre age of 21 laps they lose 0.6s per lap straight away, and another 0.25s for every lap after that. Given when each of them pitted, Norris's new mediums started on lap 32 and hit the wall right on time on lap 53; Piastri's started on lap 35 and hit it on lap 56—which explains why Norris fell away so fast in the last few laps and was caught by Russell, and why Piastri could not hold off Verstappen on lap 57.</p><figure class="figure card"><h3 class="t-h3">McLaren's medium cliff: real lap − simulator prediction (s/lap)</h3><div id="c_cliff" class="chart" style="height:360px"></div></figure><p class="t-note">Tyre age 21 = lap 53 for Norris, lap 56 for Piastri. Grey dots: Mercedes and Red Bull softs.</p><p>To test the alternatives, we re-ran the race with our track simulator (with dirty air, per-corner overtaking probabilities and blocking by the car ahead) from lap 42, after the VSC had ended and every car's battery was ready again. Calibrated against the real race's lap times and overtaking difficulty, the simulator reproduces the Verstappen-Piastri gap over laps 45-56 to within about 0.3s on average, and its most common finishing order is exactly the real result (VER-PIA-ANT-NOR, 29.8% of runs). In the baseline simulation reproducing the real lap-52 swap:</p><ul><li>Piastri beats Verstappen <b>31.8%</b> of the time (Verstappen wins <b>65.2%</b>);</li><li>Norris's average finishing position is <b>3.79</b>, and Russell takes P4 a hefty <b>25.2%</b> of the time;</li><li>McLaren's expected points are <b>32.10</b> (they scored 30 in the real race);</li><li>McLaren and Red Bull were level on 456 points before the race. With Hadjar locked into 8th (4 points), the real strategy keeps McLaren in <b>WCC P3 81.2% of the time</b>. That sounds comfortable, but if Verstappen wins, Red Bull get 29 points, so McLaren need at least P2+P4 (30 points) to stay ahead; the moment Russell gets past Norris and it becomes P2+P5 (28 points), P3 is gone. In the real race Russell crossed the line just 0.8s behind Norris—a tightrope walk on the edge of a cliff.</li></ul></section><section><div class="section-head" id="s1" data-toc-label="What if Piastri had pitted right after Norris?"><p class="t-eyebrow">Section 1</p><h2 class="t-h2">What if Piastri had pitted right after Norris?</h2></div><p>If Piastri had pitted the lap after Norris, he would have come out ahead of him. Would that track position have turned into a win in the end? Or would he have paid even more for a harsher tyre "cliff" at the finish?</p><p>The earliest Piastri could have pitted to cover his teammate was lap 32. Using the real in-laps and out-laps, he would have led Norris by 2.25s on lap 34, then stretched that to <b>3.08s</b> before the VSC on tyres one lap younger (against the 1.84s he actually trailed by, a swing of almost 5 seconds). As for traffic after the stop, Hadjar and Hamilton ahead: Norris lost 0.77s in total getting past those two cars in the real race, and that is already in the 3.08s baseline. To cover unluckier traffic (say Hadjar defending hard, or more time lost under the VSC), we also tested leads of only <b>1.58s</b> and <b>0.60s</b> at lap 42. And since Norris sits between Piastri and Verstappen (7.4s behind Norris on lap 42), we tested both Norris holding Verstappen up as usual (<code>buffer</code>) and Verstappen getting past him easily (<code>no buffer</code>).</p><p>For Piastri himself, pitting two laps earlier is no silver bullet. The cost is very direct: his mediums are 2 laps older, so he hits the cliff on lap 54 instead of lap 56, exactly when Verstappen arrives.</p><ul><li>In the best case (a 3.08s lead + Norris as a buffer), Piastri holds Verstappen off <b>45.5%</b> of the time—13.8 points more than the real 31.8%, but still only a coin flip, with Verstappen slightly favoured.</li><li>If Norris fails to hold Verstappen up (no buffer), Piastri's chance drops straight back to <b>35.0%</b>, barely different from reality.</li><li>If he loses a second or two in the traffic ahead (a 1.58s or 0.60s lead), even with Norris as a buffer his chance is only <b>29.5%–32.8%</b>; lose the buffer as well and it collapses to <b>15.8%–19.5%</b>.</li></ul><p>In other words, Piastri not pitting immediately on lap 32 was no "blunder that threw away the win".</p><p>And for Norris and the team as a whole, the cover stop hurts even more. With Piastri gone up the road, Norris on older tyres loses all cover behind him and is left fully exposed to Antonelli and Russell: even in the best 3.08s + buffer case, Norris's chance of staying ahead of Antonelli crashes from 21.2% to <b>6.0%</b>, and Russell's chance of taking P4 rises to <b>28.5%</b> (as high as <b>42.5%</b> with no buffer). Add it all up and McLaren's expected points in the best case are only <b>32.25</b> (about the same as reality), while <b>the WCC P3 chance actually falls from 81.2% to 77.2%</b>; with slightly worse traffic or no buffer, WCC P3 slides to <b>52%–76%</b>.</p><figure class="figure card"><h3 class="t-h3">Lap-32 cover stop vs the real race</h3><div id="c_cover" class="chart" style="height:260px"></div></figure></section><section><div class="section-head" id="s2" data-toc-label="What if McLaren had swapped on a different lap?"><p class="t-eyebrow">Section 2</p><h2 class="t-h2">What if McLaren had swapped on a different lap?</h2></div><p>What's done is done: from lap 42, Norris is leading Piastri. So when should the team have called the swap?</p><p>The simulation reproduces the real team rules faithfully: until the team gives the order, Piastri follows Norris and does not attack; once the order is given, Norris lifts by about 0.3s in every mini-sector until his teammate is past. This means the earlier the swap and the bigger the gap, the more time Norris has to give up—on lap 42 Piastri is still 3.3s behind, so Norris has to hand over more than 3 seconds; by laps 45-48 the gap is down to 1.6-2.9s and the swap costs far less. We ran every window from lap 42 to lap 57, and the result is very clear:</p><figure class="figure card"><h3 class="t-h3">Swap lap (race re-run from lap 42)</h3><div id="c_swap" class="chart" style="height:360px"></div></figure><ul><li><b>An early swap (laps 42–48) is the best window to fight for the win, with the sweet spot on lap 45.</b><br>Swap decisively on lap 45 and Piastri gets 10+ laps in clean air to push. His chance of crossing the line ahead of Verstappen jumps from 31.8% to <b>49.5%</b> (from one in three to a coin flip), McLaren's expected points rise to <b>33.02</b>, the highest of any plan (+0.93), and the WCC P3 chance edges up to <b>83.5%</b>. Lap 45 beats lap 42 because, swapping on lap 42, Norris waits too long and drives himself straight into Mercedes' range—Russell's chance of taking P4 shoots up to <b>38.0%</b>, dragging the WCC P3 chance down to <b>79.0%</b>. Laps 45–48 strike the best balance between "giving Piastri enough time" and "not hanging Norris out to dry".</li><li><b>A late swap (laps 54–57) simply doesn't work.</b><br>One idea is to have Piastri shield Norris from the Mercedes first, then swap in the last few laps and go for the win. But the simulation shows that by laps 56 or 57, Verstappen is already on Piastri's gearbox and Piastri's own tyres are just dropping into the cliff. His chance collapses to <b>19.2% (lap 56)</b> and <b>14.8% (lap 57)</b>, expected points fall to <b>30.71 / 30.28</b>, and the WCC P3 chance drops to <b>73.5% / 64.8%</b>.</li></ul><p>Looking back, the real <b>lap-52 swap</b> landed in the most awkward middle ground: too late for Piastri, with no time to build a cushion before his tyres faded; too early for Norris, dismantling his defence one lap before his tyres hit the wall on lap 53 and simply handing the places to Verstappen and Antonelli.</p></section><section><div class="section-head" id="s3" data-toc-label="What if McLaren had never swapped?"><p class="t-eyebrow">Section 3</p><h2 class="t-h2">What if McLaren had never swapped?</h2></div><p>The last option sounds the most counterintuitive, even the least "team": <b>never swap</b>. Leave Norris, on older tyres, at the front, and have Piastri dutifully follow him to the flag.</p><p>In the simulation, this is almost the same as giving up on the race win—Piastri beats Verstappen only <b>6.5%</b> of the time, and Verstappen wins <b>82.5%</b> of the time. But open the points and the championship ledger, and the result is a real surprise:</p><ul><li>McLaren's expected points reach <b>32.68</b> (0.59 more than the real strategy, second only to the lap-45 swap);</li><li><b>The WCC P3 chance soars to 88.2%</b>, a full <b>7 percentage points</b> above the real strategy and the best of every strategy.</li></ul><p>The reason lies in the WCC P3 arithmetic. If Verstappen wins, Red Bull score 29 points. Under the real strategy the most common outcome is P2+P4 (30 points, a 1-point win), which can flip at any moment into P2+P5 (28 points) if Russell gets by. But in the never-swap script, McLaren's most common result is <b>VER 1st - NOR 2nd - PIA 3rd</b> (a full <b>56.5%</b> of runs)—even when Verstappen wins, McLaren still finish 2-3 <b>68.5%</b> of the time (only 21.5% under the real strategy), beating Red Bull by a clear 4 points and leaving no room for Russell or the stewards to steal the show.</p><figure class="figure card"><h3 class="t-h3">Never swap vs the real race (lap-52 swap)</h3><div id="c_never" class="chart" style="height:380px"></div></figure><p>Why does Norris leading on older tyres bring both McLarens home in better positions? The core mechanism is a naturally formed <b>train</b>:</p><ol><li>Norris doesn't have to lift on lap 52 to let his teammate by, which saves him about 1.4–1.8s, so he isn't dropped straight into Antonelli's attack range the moment he hits the cliff.</li><li>When Norris starts fading on lap 53, Piastri sits about 0.9s behind him, holding Antonelli outside a "second line of defence". Antonelli first has to spend several laps getting past Piastri, on newer tyres and quicker, before he can even reach Norris—and usually he runs out of laps. In the simulation Antonelli only gets past Piastri on laps 56–58 (Piastri does pay for it: his chance of finishing behind Antonelli rises from 10.8% to 30.5%), but Antonelli ends up ahead of Norris only <b>14.5%</b> of the time (<b>78.8%</b> under the real strategy).</li><li>Most importantly, <b>Russell is completely locked in behind the pack</b>. Under the real strategy, Russell uses the chaos to catch Norris as his tyres hit the wall and takes P4 <b>25.2%</b> of the time; in the never-swap train, Russell is stuck firmly behind Antonelli and takes P4 in only 30 of 400 simulations (<b>7.5%</b>), crossing the line a median 2.17s behind Norris (only 0.77s under the real strategy).</li></ol><p>Even more worth noting: <b>our simulator doesn't yet include any active "joint defence" by the drivers</b>—the engine has neither Piastri deliberately taking defensive lines against Antonelli, nor Norris giving his teammate a tow to open up overtake mode. On passive blocking from track position alone, never swapping already gives McLaren a 7-point edge in WCC P3 chance. If the team had run a deliberate two-car defence on the real track, that wall could have been even stronger.</p></section><section><div class="section-head" id="s4" data-toc-label="Summary"><p class="t-eyebrow">Section 4</p><h2 class="t-h2">Summary</h2></div><p>Put every main strategy for the Abu Dhabi race in one table, and the full picture of McLaren's day is clear at a glance:</p><div class="table-scroll"><table class="table tbl-wrap"><colgroup><col style="width:23%"><col style="width:11%"><col style="width:9%"><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:26%"></colgroup><thead><tr><th class="l">Strategy</th><th>P(PIA ahead<br>of VER)</th><th>P(VER<br>wins)</th><th>P(RUS<br>P4)</th><th>McLaren<br>expected points</th><th>P(WCC P3)</th><th class="l">Most common finish<br>(PIA-NOR-VER)</th></tr></thead><tbody><tr class="em"><td class="l"><b>Lap-52 swap<br>(real baseline)</b></td><td>31.8%</td><td>65.2%</td><td>25.2%</td><td>32.10</td><td>81.2%</td><td class="l">2-4-1<br>(+1 pt, 29.8%)</td></tr><tr><td class="l"><b>Lap-32 cover stop<br>(best case: 3.08s + buffer)</b></td><td>45.5%</td><td>49.8%</td><td>28.5%</td><td>32.25</td><td>77.2%</td><td class="l">2-4-1<br>(+1 pt, 25.5%)</td></tr><tr><td class="l"><b>Lap-32 cover stop<br>(traffic / no buffer)</b></td><td>15.8%–35.0%</td><td>58.2%–71.2%</td><td>23.2%–42.5%</td><td>28.88–31.36</td><td>52.0%–76.2%</td><td class="l">2-4-1 /<br>2-5-1 / 3-4-1</td></tr><tr><td class="l"><b>Early swap, lap 45<br>(best for the win)</b></td><td><b>49.5%</b></td><td><b>49.5%</b></td><td>29.0%</td><td><b>33.02</b></td><td>83.5%</td><td class="l">2-4-1 (26.5%) /<br>1-4-2 (24.8%)</td></tr><tr><td class="l"><b>Early swap, lap 48</b></td><td>44.2%</td><td>54.8%</td><td>28.0%</td><td>32.78</td><td>81.0%</td><td class="l">2-4-1<br>(+1 pt, 24.0%)</td></tr><tr><td class="l"><b>Late swap, lap 56</b></td><td>19.2%</td><td>76.8%</td><td>22.8%</td><td>30.71</td><td>73.5%</td><td class="l">2-4-1<br>(+1 pt, 39.5%)</td></tr><tr class="em"><td class="l"><b>Never swap<br>(safest for WCC P3)</b></td><td>6.5%</td><td>82.5%</td><td><b>7.5%</b></td><td>32.68</td><td><b>88.2%</b></td><td class="l"><b>3-2-1<br>(+4 pts, 56.5%)</b></td></tr></tbody></table></div><figure class="figure card"><h3 class="t-h3">Chance of WCC P3 by strategy</h3><div id="c_summary" class="chart" style="height:320px"></div></figure><p>With all the data reviewed, McLaren's Abu Dhabi strategy comes down to three points:</p><ol><li><b>Covering your teammate a lap later is not the answer.</b> McLaren's medium cliff after 21 laps turned an early stop into a double-edged sword—the track position Piastri gains is cancelled out by the tyre cliff just as Verstappen arrives, a coin flip at best, while Norris is left fully exposed to both Mercedes, which actually lowers the team's chance of locking in WCC P3.</li><li><b>To fight for the race win, swap decisively on lap 45.</b> It is the only plan that lifts Piastri's chance of winning to a coin flip while pushing the team's expected points to their highest (33.02), and it keeps the WCC P3 chance at 83.5%.</li><li><b>If the only goal is to lock in WCC P3, never swapping—the least "team" option on paper—is actually the best choice.</b> Give up the chase for Verstappen, let the two McLarens form a train, and Antonelli and Russell stay firmly behind: the risk of Russell taking P4 drops from 25% to 7.5%, and third in the championship is banked 88.2% of the time—with no 1-point cliff edge at the end and no post-race 5-second penalty scare.</li></ol><p>The real lap-52 swap fell right into the no-man's-land where it neither won Piastri the race nor protected Norris—it broke up Norris's defence with McLaren's own hands. McLaren may look like they lost Abu Dhabi to bad luck and the stewards, but the data tells us that what really pushed them to the edge of the cliff was the swap button they hesitated over for too long, and then pressed anyway.</p></section>
+          <nav class="post-nav">
+            <a href="../index.html">← All blogs</a>
+            <span></span>
+          </nav>
+        </article>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>AgenticF1</span>
+      <span class="t-faint">Analysis is descriptive, not predictive. Data: OpenF1.</span>
+      <a href="../about.html">About &amp; method</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const CLIFF = {"NOR": [[10, 0.145, 42], [11, 0.201, 43], [12, 0.211, 44], [13, 0.009, 45], [14, 0.006, 46], [15, -0.014, 47], [16, 0.079, 48], [17, -0.064, 49], [18, 0.035, 50], [19, -0.052, 51], [20, 1.224, 52], [21, 1.246, 53], [22, 1.624, 54], [23, 0.713, 55], [24, 0.472, 56], [25, 1.596, 57], [26, 1.141, 58]], "PIA": [[7, 0.133, 42], [8, 0.056, 43], [9, 0.401, 44], [10, 0.717, 45], [11, -0.045, 46], [12, -0.188, 47], [13, 0.04, 48], [14, -0.174, 49], [15, -0.05, 50], [16, 0.021, 51], [17, 0.029, 52], [18, 0.126, 53], [19, -0.026, 54], [20, 0.077, 55], [21, 0.375, 56], [22, 0.84, 57], [23, 0.592, 58]], "field": [[12, 0.231, 42], [13, -0.189, 43], [14, -0.219, 44], [15, 0.26, 45], [16, 0.35, 46], [17, 0.048, 47], [18, -0.289, 48], [19, 0.004, 49], [20, -0.341, 50], [21, -0.298, 51], [22, -0.074, 52], [23, 0.081, 53], [24, 0.532, 54], [25, 0.204, 55], [26, 0.54, 56], [27, 1.395, 57], [28, 1.733, 58], [13, -0.074, 42], [14, -0.003, 43], [15, 0.207, 44], [16, -0.177, 45], [17, -0.267, 46], [18, -0.044, 47], [19, -0.163, 48], [20, 0.757, 49], [21, -0.127, 50], [22, -0.177, 51], [23, -0.227, 52], [24, 0.381, 53], [25, 0.774, 54], [26, -0.088, 55], [27, 0.018, 56], [28, 0.012, 57], [29, -0.084, 58], [7, 0.144, 42], [8, -0.034, 43], [9, -0.21, 44], [10, -0.429, 45], [11, -0.205, 46], [12, -0.424, 47], [13, 0.153, 48], [14, -0.241, 49], [15, 0.146, 50], [16, 0.11, 51], [17, -0.263, 52], [18, -0.44, 53], [19, -0.007, 54], [20, -0.195, 55], [21, 0.135, 56], [22, -0.283, 57], [23, 0.0, 58]]};
+(function () {
+const $ = id => document.getElementById(id);
+const pct = v => v.toFixed(1) + "%";
+const C = () => ({ MCL: F1Charts.team("McLaren"), MCL2: F1Charts.lighten(F1Charts.team("McLaren"), 0.5), RBR: F1Charts.team("Red Bull"),
+                   MER: F1Charts.team("Mercedes"), MER2: F1Charts.lighten(F1Charts.team("Mercedes"), 0.45), CLIFF: F1Charts.tokens().neg, ACC: F1Charts.tokens().accent });
+const axisV = (T, extra) => Object.assign({ type: "value", axisLabel: { color: T.muted, fontSize: 10 }, splitLine: { lineStyle: { color: T.line, type: "dashed" } } }, extra || {});
+const axisC = (T, data, extra) => Object.assign({ type: "category", data: data, axisLabel: { color: T.ink, fontSize: 11, interval: 0 }, axisTick: { show: false }, axisLine: { lineStyle: { color: T.lineStrong } } }, extra || {});
+
+/* lap timeline: one dot per event, label above, rows so labels never collide */
+function story(el) {
+  const T = F1Charts.tokens(), K = C(), ch = F1Charts.make(el);
+  const ev = [[31, 0, "Norris locks up, pits", K.MCL], [34, 1, "Piastri pits", K.MCL2], [42, 2, "gap 3.28s", T.muted],
+              [48, 3, "1.58s", T.muted], [52, 0, "team orders the swap", K.ACC], [54, 1, "Norris passed by VER, ANT", K.RBR],
+              [57, 2, "VER passes PIA ·\nNorris off track", K.CLIFF]];
+  ch.setOption({
+    grid: { left: 12, right: 16, top: 8, bottom: 28, containLabel: true }, tooltip: { show: false },
+    xAxis: axisV(T, { min: 29, max: 65, interval: 4, axisLabel: { color: T.muted, fontSize: 10, formatter: v => (v <= 58 ? v : "") }, nameTextStyle: { color: T.faint, fontSize: 10 }, splitLine: { show: false }, axisLine: { show: true, lineStyle: { color: T.lineStrong } } }),
+    yAxis: { type: "value", min: -0.6, max: 4, show: false },
+    series: [{ type: "scatter", symbolSize: 12, data: ev.map(e => ({ value: [e[0], 3.4 - e[1] * 0.95], itemStyle: { color: e[3] },
+        label: { show: true, position: "right", distance: 6, color: T.ink, fontSize: 11, lineHeight: 15, formatter: "{a|Lap " + e[0] + "}\n" + e[2], rich: { a: { color: T.muted, fontSize: 10, fontWeight: 600 } } } })),
+      markLine: { silent: true, symbol: "none", label: { show: false }, data: ev.map(e => [{ coord: [e[0], -0.6], lineStyle: { color: e[3], type: "dashed", width: 1.5 } }, { coord: [e[0], 3.4 - e[1] * 0.95] }]) } }] });
+}
+
+/* pure pace, gap to McLaren */
+function pace(el) {
+  const T = F1Charts.tokens(), K = C(), ch = F1Charts.make(el);
+  const rows = [["Both McLarens", 0, K.MCL, "reference"], ["Antonelli", 0, K.MER, "essentially level"], ["Russell", 0.13, K.MER2, "+0.13s"], ["Verstappen", 0.21, K.RBR, "+0.21s"]];
+  ch.setOption({
+    grid: { left: 8, right: 90, top: 8, bottom: 8, containLabel: true }, tooltip: { show: false },
+    yAxis: axisC(T, rows.map(r => r[0]), { inverse: true }), xAxis: axisV(T, { min: 0, max: 0.25, axisLabel: { color: T.muted, fontSize: 10, formatter: v => v.toFixed(2) } }),
+    series: [{ type: "bar", barMaxWidth: 26, data: rows.map(r => ({ value: Math.max(r[1], 0.004), itemStyle: { color: r[2] } })),
+      label: { show: true, position: "right", color: T.ink, fontSize: 11, formatter: p => rows[p.dataIndex][3] } }] });
+}
+
+/* residuals by tyre age with the fitted cliff */
+function cliff(el) {
+  const T = F1Charts.tokens(), K = C(), ch = F1Charts.make(el);
+  const tip = p => (p.seriesName === "Fitted cliff" ? "" : p.seriesName + ", lap " + p.value[2] + ", tyre age " + p.value[0] + ": " + (p.value[1] > 0 ? "+" : "") + p.value[1].toFixed(2) + " s");
+  ch.setOption({
+    legend: { top: 0, left: 0, textStyle: { color: T.ink, fontSize: 11 } },
+    grid: { left: 8, right: 14, top: 60, bottom: 28, containLabel: true }, tooltip: { trigger: "item", formatter: tip },
+    xAxis: axisV(T, { min: 6, max: 30, interval: 2, name: "tyre age (laps)", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: T.faint, fontSize: 10 }, splitLine: { show: false } }),
+    yAxis: axisV(T, { min: -0.5, max: 2.0, interval: 0.5, axisLabel: { color: T.muted, fontSize: 10, formatter: v => (v > 0 ? "+" : "") + v.toFixed(1) } }),
+    series: [
+      { name: "Mercedes, Red Bull softs", type: "scatter", symbolSize: 6, itemStyle: { color: T.faint, opacity: 0.8 }, data: CLIFF.field },
+      { name: "Piastri", type: "line", symbolSize: 8, lineStyle: { width: 1.5, color: K.MCL2 }, itemStyle: { color: K.MCL2 }, data: CLIFF.PIA },
+      { name: "Norris", type: "line", symbolSize: 8, lineStyle: { width: 1.5, color: K.MCL }, itemStyle: { color: K.MCL }, data: CLIFF.NOR },
+      { name: "Fitted cliff", type: "line", showSymbol: false, lineStyle: { width: 3.5, color: K.CLIFF }, itemStyle: { color: K.CLIFF }, data: [[6, 0], [20.999, 0], [21, 0.6], [26, 1.85]],
+        markArea: { silent: true, itemStyle: { color: "rgba(194,69,58,.07)" }, data: [[{ xAxis: 21 }, { xAxis: 30 }]] },
+        markPoint: { silent: true, symbol: "circle", symbolSize: 0, data: [{ coord: [19.4, 1.22], label: { show: true, position: "left", color: T.muted, fontSize: 10, formatter: "lap-52 swap, lifting" } }] } }] });
+}
+
+/* grouped horizontal bars; a value may be [lo, hi] for a range */
+function hbars(el, rows, series, h) {
+  const T = F1Charts.tokens(), ch = F1Charts.make(el);
+  const sr = [];
+  series.forEach((s, j) => {
+    const isR = v => Array.isArray(v);
+    sr.push({ name: "_pad" + j, type: "bar", stack: "s" + j, barMaxWidth: 16, barGap: "25%", itemStyle: { color: "transparent" }, silent: true, tooltip: { show: false },
+              data: rows.map(r => isR(r[1][j]) ? r[1][j][0] : 0) });
+    sr.push({ name: s[0], type: "bar", stack: "s" + j, barMaxWidth: 16, itemStyle: { color: s[1] },
+              data: rows.map(r => ({ value: isR(r[1][j]) ? r[1][j][1] - r[1][j][0] : r[1][j], itemStyle: isR(r[1][j]) ? { color: s[1], opacity: 0.55 } : undefined })),
+              label: { show: true, position: "right", color: T.ink, fontSize: 10, formatter: p => { const v = rows[p.dataIndex][1][j]; return Array.isArray(v) ? v[0].toFixed(1) + "–" + v[1].toFixed(1) + "%" : pct(v); } } });
+  });
+  ch.setOption({
+    legend: { top: 0, left: 0, data: series.map(s => s[0]), textStyle: { color: T.ink, fontSize: 11 } },
+    grid: { left: 8, right: 56, top: 30, bottom: 8, containLabel: true },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => ps[0].name.replace("\n", " ") + "<br>" + series.map((s, j) => s[0] + ": " + (Array.isArray(rows[ps[0].dataIndex][1][j]) ? rows[ps[0].dataIndex][1][j].map(x => x.toFixed(1)).join("–") + "%" : pct(rows[ps[0].dataIndex][1][j]))).join("<br>") },
+    yAxis: axisC(T, rows.map(r => r[0]), { inverse: true, axisLabel: { color: T.ink, fontSize: 10.5, interval: 0, lineHeight: 13 } }),
+    xAxis: axisV(T, { min: 0, max: 100, axisLabel: { color: T.muted, fontSize: 10, formatter: "{value}%" } }), series: sr });
+}
+
+F1Charts.onReady(function draw() {
+  const K = C(), T = F1Charts.tokens();
+  story($("c_story")); pace($("c_pace")); cliff($("c_cliff"));
+  const two = [["P(PIA ahead of VER)", K.MCL], ["P(WCC P3)", K.ACC]];
+  hbars($("c_cover"), [["Lap-52 swap\n(real baseline)", [31.8, 81.2]], ["Lap-32 cover\n(3.08s + buffer)", [45.5, 77.2]], ["Lap-32 cover\n(traffic / no buffer)", [[15.8, 35.0], [52.0, 76.2]]]], two);
+  hbars($("c_swap"), [["Lap-42 swap", [47.8, 79.0]], ["Lap-45 swap", [49.5, 83.5]], ["Lap-48 swap", [44.2, 81.0]], ["Lap-52 swap\n(real baseline)", [31.8, 81.2]], ["Lap-56 swap", [19.2, 73.5]], ["Lap-57 swap", [14.8, 64.8]]], two);
+  hbars($("c_never"), [["PIA ahead of VER", [31.8, 6.5]], ["WCC P3", [81.2, 88.2]], ["When VER wins:\nMcLaren finish 2-3", [21.5, 68.5]], ["ANT ahead of NOR", [78.8, 14.5]], ["ANT beats PIA", [10.8, 30.5]], ["RUS takes P4", [25.2, 7.5]]],
+        [["Real strategy", T.faint], ["Never swap", K.MCL]]);
+  hbars($("c_summary"), [["Lap-52 swap (real)", [81.2]], ["Lap-32 cover (best)", [77.2]], ["Lap-32 cover (worse)", [[52.0, 76.2]]], ["Early swap, lap 45", [83.5]], ["Early swap, lap 48", [81.0]], ["Late swap, lap 56", [73.5]], ["Never swap", [88.2]]],
+        [["P(WCC P3)", K.ACC]]);
+});
+})();
+</script>
+</body>
+</html>

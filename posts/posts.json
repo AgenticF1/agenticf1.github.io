@@ -3,6 +3,17 @@
   "//fields": "title, date (YYYY-MM-DD), url (relative to site root), dek, tags[], draft (optional bool)",
   "posts": [
     {
+      "title": "Abu Dhabi McLaren Strategy Review: The Least \"Team\" Strategy May Have Been the Best Way to Win WCC P3",
+      "date": "2026-12-07",
+      "url": "blog/2026-12-07-mclaren-abu-dhabi-strategy.html",
+      "dek": "McLaren led at one point and seemed to lose everything through an intra-team undercut and an intra-team swap. We re-ran both calls with the race simulator: swap on lap 45 to fight for the win, or never swap to bank WCC P3 88.2% of the time.",
+      "tags": [
+        "strategy",
+        "race",
+        "2026"
+      ]
+    },
+    {
       "title": "Yo-yo racing in Las Vegas: why trading the lead builds a wall, not an escape",
       "date": "2026-11-26",
       "url": "blog/2026-11-26-yo-yo-racing-vegas.html",
