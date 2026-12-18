@@ -1,11 +1,12 @@
 """
 Build the Season pace page's data file from the curated pace pipeline output.
 
-Reads (all produced by `python -m pace_model.season_curated_cli --year <year>`):
-    analysis_out/season_<year>_pace_curated/pace_by_driver_by_race.csv
-    analysis_out/season_<year>_pace_curated/pace_by_team_by_race.csv
-    analysis_out/season_<year>_pace_curated/coef_summary_by_race.csv
-    analysis_out/season_<year>_pace_curated/chosen_variant.csv
+Reads the qualifix season tables (used-set stints at their qualifying-history age, core.used_sets), built by
+session_specific_analysis/2026-12-09_qualifix/season.py (see that folder's README for the run order):
+    analysis_out/season_<year>_pace_curated_track_specific-qualifix/pace_by_driver_by_race.csv
+    analysis_out/season_<year>_pace_curated_track_specific-qualifix/pace_by_team_by_race.csv
+    analysis_out/season_<year>_pace_curated-qualifix/coef_summary_by_race.csv
+    analysis_out/season_<year>_pace_curated-qualifix/chosen_variant.csv
     analysis_out/<race_id>/variant_selection/selection.json
     analysis_out/<race_id>/variant_selection/all_variants_comparison.csv
     analysis_out/<race_id>/variant_selection/variant_metrics.csv
@@ -30,6 +31,9 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))  # for pace_model
 
+from pace_model.rain_compare import phase_pace_path  # noqa: E402
+from pace_model.rain_final import apply_final_pace, out_dir as rain_final_dir  # noqa: E402
+from pace_model.variant_outputs import qualifix_name  # noqa: E402
 from pace_model.wet import RACE_DEFAULT_WET_POLICY  # noqa: E402
 from pace_model.wet_phase import GROUP_LABELS  # noqa: E402
 
@@ -62,10 +66,62 @@ FIVE_PART_FITS = {
 }
 
 
+# Races left out of the season charts and averages (pace_model.season.DEFAULT_EXCLUDED_RACES) that still get their own
+# race page. Their rows come from the race's selected variant (qualifix twin); Monaco then takes its Pattern A clean-air
+# refit, as track_specific_analysis.season_with_track_specific did while Monaco was in the season table, and Las Vegas
+# takes FIVE_PART_FITS above.
+PAGE_ONLY_RACES = {
+    "2026-06-07_Monaco_Race": {"clean_air": True, "link": "race.html?r=2026-06-07_Monaco_Race", "link_text": "Monaco race page"},
+    "2026-11-22_United_States_Race": {"clean_air": False, "link": "blog/2026-11-26-yo-yo-racing-vegas.html",
+                                      "link_text": "Yo-yo racing in Las Vegas"},
+}
+SEASON_EXCLUSION_NOTE = (
+    "Monaco and Las Vegas are not in the season charts or averages. Each requires track-specific analysis. See {links}."
+)
+
+
+def _page_only_tables(rid: str, ao: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Driver and team rows for one PAGE_ONLY_RACES race, in the season tables' columns."""
+    sel = json.loads((ao / rid / "variant_selection" / "selection.json").read_text())
+    vdir = ao / rid / "pace_variants" / qualifix_name(sel["chosen_label"], QUALIFIX)
+    d = pd.read_csv(vdir / "pace_by_driver.csv", dtype={"driver_number": str})
+    if PAGE_ONLY_RACES[rid]["clean_air"]:
+        suffix = ("_per_compound" if sel["degradation_choice"] == "per_compound" else "") + \
+                 ("_linear" if sel["degradation_shape_choice"] == "linear" else "")
+        ca = pd.read_csv(ao / rid / f"track_specific{QSUFFIX}" / f"trackspecific_pace_by_driver_clean_air{suffix}.csv",
+                         dtype={"driver_number": str}).set_index("driver_number")
+        d = d[d["driver_number"].isin(ca.index[ca["pure_pace"].notna()])].copy()   # too few clean-air laps: dropped
+        for c in ("pure_pace", "ci_low", "ci_high"):
+            d[c] = d["driver_number"].map(ca[c])
+    d["delta_to_fastest"] = d["pure_pace"] - d["pure_pace"].min()
+    grp = d.groupby("team")["pure_pace"]
+    d["team_pace"] = grp.transform("mean")
+    n = grp.transform("count")
+    mate = (grp.transform("sum") - d["pure_pace"]) / (n - 1)
+    d["delta_to_teammate"] = (d["pure_pace"] - mate).where(n > 1)
+    d.insert(0, "race_id", rid)
+    t = d.groupby("team").agg(team_pace=("pure_pace", "mean"), n_drivers=("driver_number", "nunique")).reset_index()
+    t["delta_to_fastest"] = t["team_pace"] - t["team_pace"].min()
+    t["low_support"] = t["n_drivers"] < 2
+    t.insert(0, "race_id", rid)
+    return d, t
+
+
+def _variant_coef(vdir: Path) -> dict:
+    """The parameter panel's numbers straight from one variant's tables."""
+    cs = pd.read_csv(vdir / "coef_summary.csv").set_index("metric")["value"].to_dict()
+    out = {k: _f(v) for k, v in cs.items() if _f(v) is not None}
+    tg = vdir / "tyre_deg_by_group.csv"
+    if tg.exists():
+        for _, g in pd.read_csv(tg).iterrows():
+            out[f"tyre_deg_slope_{g['group']}"] = _f(g["slope_at_median_age_sec_per_lap"])
+    return out
+
+
 def _apply_variant_override(drv: pd.DataFrame, tm: pd.DataFrame, ao: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     drv, tm = drv.copy(), tm.copy()
     for rid, o in PACE_OVERRIDES.items():
-        vdir = ao / rid / "pace_variants" / o["variant"]
+        vdir = ao / rid / "pace_variants" / qualifix_name(o["variant"], QUALIFIX)
         if not vdir.exists():
             continue
         v = pd.read_csv(vdir / "pace_by_driver.csv", dtype={"driver_number": str}).set_index("driver_number")
@@ -109,18 +165,14 @@ def _apply_five_part(drv: pd.DataFrame, tm: pd.DataFrame) -> tuple[pd.DataFrame,
 
 
 def _override_coef(rid: str, ao: Path) -> dict:
-    vdir = ao / rid / "pace_variants" / PACE_OVERRIDES[rid]["variant"]
-    cs = pd.read_csv(vdir / "coef_summary.csv").set_index("metric")["value"].to_dict()
-    out = {k: _f(v) for k, v in cs.items() if _f(v) is not None}
-    tg = vdir / "tyre_deg_by_group.csv"
-    if tg.exists():
-        for _, g in pd.read_csv(tg).iterrows():
-            out[f"tyre_deg_slope_{g['group']}"] = _f(g["slope_at_median_age_sec_per_lap"])
-    return out
+    return _variant_coef(ao / rid / "pace_variants" / qualifix_name(PACE_OVERRIDES[rid]["variant"], QUALIFIX))
 
 
 SITE = REPO_ROOT / "agentic_f1_project_page"
 YEAR = 2026
+# The site shows the qualifix fits: a used set's tyre age starts from its qualifying history, not from zero.
+QUALIFIX = True
+QSUFFIX = "-qualifix" if QUALIFIX else ""
 
 VARIANT_AXES = [
     (f"{deg}_{traffic}_{scope}_{shape}", deg, traffic, scope, shape)
@@ -289,46 +341,24 @@ def _wet_start(rid: str, ao: Path) -> dict | None:
     return {"first_lap": int(laps["lap"].min()), "last_lap": int(laps["lap"].max()), "groups": groups}
 
 
-def _final_pace_race_ids(ao: Path) -> list[str]:
-    return sorted(p.parent.parent.name for p in ao.glob("*/rain_phases/final_pace.csv"))
-
-
 def _apply_final_pace(drv: pd.DataFrame, tm: pd.DataFrame, ao: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """For a rain-dry-rain race, show pace_model.rain_final's three-stage combined pace instead of the single
-    combined-laps fit. The gap and its interval are the combined ones; the lap time is the dry stage's fastest
-    plus that gap, so the page's absolute axis and percentages stay meaningful. Teammate deltas and team pace
-    are recomputed from it; every other column (consistency, extrapolation flags) stays from the standard fit."""
-    drv, tm = drv.copy(), tm.copy()
-    for rid in _final_pace_race_ids(ao):
-        f = pd.read_csv(ao / rid / "rain_phases" / "final_pace.csv", dtype={"driver_number": str}).set_index("driver_number")
-        ref = pd.read_csv(ao / f"{rid}__rain_dry" / "pace_by_driver.csv")["pure_pace"].min()
-        m = (drv["race_id"] == rid) & drv["driver_number"].isin(f.index)
-        num = drv.loc[m, "driver_number"]
-        pace = ref + num.map(f["delta_to_fastest"])
-        half = num.map(f["ci_half"])
-        drv.loc[m, "pure_pace"], drv.loc[m, "ci_low"], drv.loc[m, "ci_high"] = pace, pace - half, pace + half
-        drv.loc[m, "delta_to_fastest"] = pace - pace.min()
-        sub = drv[m]
-        mate = sub.groupby("team")["pure_pace"].transform(lambda s: (s.sum() - s) / (len(s) - 1) if len(s) > 1 else np.nan)
-        drv.loc[m, "delta_to_teammate"] = sub["pure_pace"] - mate
-        drv.loc[m, "team_pace"] = sub.groupby("team")["pure_pace"].transform("mean")
-        t = sub.groupby("team")["pure_pace"].mean()
-        tm_m = tm["race_id"] == rid
-        tm.loc[tm_m, "team_pace"] = tm.loc[tm_m, "team"].map(t)
-        tm.loc[tm_m, "delta_to_fastest"] = tm.loc[tm_m, "team_pace"] - tm.loc[tm_m, "team_pace"].min()
-    return drv, tm
+    """A rain-dry-rain race shows pace_model.rain_final's three-stage combined pace (the season tables already carry
+    it; applying it again is a no-op)."""
+    return apply_final_pace(drv, tm, qualifix=QUALIFIX)
 
 
 def _rain_phases(rid: str, ao: Path, notes: dict, stage_notes: dict) -> dict | None:
     """The three-stage fit for a rain-dry-rain race (pace_model.rain_final's tables), or None."""
-    d = ao / rid / "rain_phases"
-    if not (d / "final_pace.csv").exists():
+    d = ao / rid / "rain_phases"          # phase definitions and laps (the same with or without the qualifix)
+    fd = rain_final_dir(rid, QUALIFIX)    # the combined pace
+    if not (fd / "final_pace.csv").exists():
         return None
     info = json.loads((d / "phases.json").read_text())
-    f = pd.read_csv(d / "final_pace.csv", dtype={"driver_number": str}).sort_values("delta_to_fastest")
+    f = pd.read_csv(fd / "final_pace.csv", dtype={"driver_number": str}).sort_values("delta_to_fastest")
     names = [p["name"] for p in info["phases"]]
     laps = pd.read_csv(d / "phase_laps.csv", dtype={"driver_number": str})
-    fits = {p["name"]: pd.read_csv(ao / f"{rid}__{p['policy']}" / "pace_by_driver.csv", dtype={"driver_number": str}).set_index("driver_number")
+    pkl = REPO_ROOT / "race_data" / rid[:4] / f"{rid}.pkl"
+    fits = {p["name"]: pd.read_csv(phase_pace_path(pkl, p["policy"], QUALIFIX), dtype={"driver_number": str}).set_index("driver_number")
             for p in info["phases"]}
 
     def _stage(r, n):
@@ -341,7 +371,7 @@ def _rain_phases(rid: str, ao: Path, notes: dict, stage_notes: dict) -> dict | N
                 "laps": [round(float(v), 2) for v in mine]}
     for ph in info["phases"]:
         mine = laps[laps["phase"] == ph["name"]]
-        coef = pd.read_csv(ao / f"{rid}__{ph['policy']}" / "coef_summary.csv").set_index("metric")["value"]
+        coef = pd.read_csv(phase_pace_path(pkl, ph["policy"], QUALIFIX).parent / "coef_summary.csv").set_index("metric")["value"]
         ph["fit"] = {
             "n_drivers": int(mine["driver_number"].nunique()), "n_laps": int(len(mine)),
             "first_lap": int(mine["lap"].min()), "last_lap": int(mine["lap"].max()),
@@ -360,7 +390,7 @@ def _rain_phases(rid: str, ao: Path, notes: dict, stage_notes: dict) -> dict | N
 
 def build(year: int = YEAR) -> dict:
     ao = REPO_ROOT / "analysis_out"
-    cur = ao / f"season_{year}_pace_curated"
+    cur = ao / f"season_{year}_pace_curated{QSUFFIX}"
     # Driver/team pace itself comes from the track-specific layer on top of
     # `cur` (currently: Monaco's Pattern A clean-air substitution; Hungary is
     # deliberately reverted back to `cur`'s own curated number — see
@@ -368,7 +398,7 @@ def build(year: int = YEAR) -> dict:
     # Everything else this page needs (chosen_variant, coef_summary, the
     # variant_selection/ dirs) is per-race pipeline metadata that track-specific
     # substitution doesn't touch, so those still read from `cur`.
-    ts = ao / f"season_{year}_pace_curated_track_specific"
+    ts = ao / f"season_{year}_pace_curated_track_specific{QSUFFIX}"
 
     # optional hand-curated "what stood out" bullets, keyed by race_id (see
     # todo/season_pace_race_insights_spec.md). Absent until that pass is done.
@@ -381,6 +411,11 @@ def build(year: int = YEAR) -> dict:
     chosen = pd.read_csv(cur / "chosen_variant.csv").set_index("race_id")
 
     drv["driver_number"] = drv["driver_number"].astype(str)
+    season_ids = set(chosen.index)
+    page_only = [rid for rid in PAGE_ONLY_RACES if (ao / rid / "variant_selection" / "selection.json").exists()]
+    for rid in page_only:
+        d, t = _page_only_tables(rid, ao)
+        drv, tm = pd.concat([drv, d], ignore_index=True), pd.concat([tm, t], ignore_index=True)
     drv, tm = _apply_final_pace(drv, tm, ao)
     drv, tm = _apply_variant_override(drv, tm, ao)
     drv, tm = _apply_five_part(drv, tm)
@@ -388,7 +423,7 @@ def build(year: int = YEAR) -> dict:
     phase_notes = json.loads(phase_notes_path.read_text()) if phase_notes_path.exists() else {}
     stage_notes_path = SITE / "data" / f"rain_stage_fits_{year}.json"
     stage_notes = json.loads(stage_notes_path.read_text()) if stage_notes_path.exists() else {}
-    race_ids = list(chosen.index)
+    race_ids = list(chosen.index) + page_only
 
     races = []
     for rnd, rid in enumerate(sorted(race_ids), start=1):
@@ -398,9 +433,11 @@ def build(year: int = YEAR) -> dict:
         raw_cs = coef.loc[rid].to_dict() if rid in coef.index else {}
         cs = {k: _f(v) for k, v in raw_cs.items()
               if k not in _drop and isinstance(v, (int, float, np.floating)) and _f(v) is not None}
-        override = PACE_OVERRIDES.get(rid) if (ao / rid / "pace_variants" / PACE_OVERRIDES.get(rid, {}).get("variant", "-")).exists() else None
+        override = PACE_OVERRIDES.get(rid) if (ao / rid / "pace_variants" / qualifix_name(PACE_OVERRIDES.get(rid, {}).get("variant", "-"), QUALIFIX)).exists() else None
         if override:
             cs = _override_coef(rid, ao)
+        elif rid not in season_ids:
+            cs = _variant_coef(ao / rid / "pace_variants" / qualifix_name(sel["chosen_label"], QUALIFIX))
         variants, sens = _variant_analysis(rid, ao)
         # authoritative "does the choice matter": we moved off the default set, or
         # the field genuinely reorders (typical driver shifts more than a place).
@@ -425,6 +462,7 @@ def build(year: int = YEAR) -> dict:
         races.append({
             "race_id": rid,
             "round": rnd,
+            "in_season": rid in season_ids,
             "date": sel["date"],
             "country": _country(rid),
             "session_type": sel["session_type"],
@@ -483,13 +521,19 @@ def build(year: int = YEAR) -> dict:
         rows.sort(key=lambda r: (r["season_pct"] is None, r["season_pct"] or 0))
         return rows
 
-    drivers = _series(drv.rename(columns={"driver_name": "name"}), "name", "name", "pure_pace")
-    teams = _series(tm, "team", "team", "team_pace")
+    in_season = drv["race_id"].isin(season_ids)
+    drivers = _series(drv[in_season].rename(columns={"driver_name": "name"}), "name", "name", "pure_pace")
+    teams = _series(tm[tm["race_id"].isin(season_ids)], "team", "team", "team_pace")
+    other = [r for r in races if not r["in_season"]]
+    links = " and ".join(f'<a href="{PAGE_ONLY_RACES[r["race_id"]]["link"]}">{PAGE_ONLY_RACES[r["race_id"]]["link_text"]}</a>'
+                         for r in other)
 
     return {
         "generated": date.today().isoformat(),
         "season": year,
-        "races": races,
+        "races": [r for r in races if r["in_season"]],
+        "other_races": other,          # own race page only, not in the charts or season averages
+        "exclusion_note": SEASON_EXCLUSION_NOTE.format(links=links) if other else None,
         "drivers": drivers,
         "teams": teams,
     }

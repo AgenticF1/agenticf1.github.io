@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../assets/js/analytics.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 2026 Season Review: How Tyre Wear Shapes Race Strategy — AgenticF1</title>
+<meta name="description" content="Across 21 dry Grands Prix and 101 clean pit-window battles, we look at how tyre wear shapes stop counts, pit timing, and undercut vs extension execution across the top four teams.">
+<script>
+  try {
+    var m = localStorage.getItem("theme");
+    if (m === "light" || m === "dark") document.documentElement.setAttribute("data-theme", m);
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/layout.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/blog.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js"></script>
+<script src="../assets/js/charts.js"></script>
+<style>
+  .article .figure { margin-top: var(--space-4); }
+  .article .figure + :is(p, .t-note, ul, ol, h3) { margin-top: var(--space-4); }
+  .article .table-scroll { margin-top: var(--space-4); }
+  .article .table-scroll + :is(p, .t-note, ul, ol, h3, .figure) { margin-top: var(--space-4); }
+  .article section h3.subhead { margin-top: var(--space-4); margin-bottom: var(--space-2); }
+  .article li + li { margin-top: var(--space-2); }
+  .article > section + section { margin-top: var(--space-5); }
+  .article > section + section > .section-head:first-child { margin-top: 0; }
+  .article > p + section, .article > figure + p + section { margin-top: var(--space-5); }
+  .tbl-wrap { table-layout: fixed; min-width: 720px; font-size: var(--step--1); }
+  .tbl-wrap th { text-transform: none; letter-spacing: 0; white-space: normal; line-height: 1.25; vertical-align: bottom; padding-block: 8px; }
+  .tbl-wrap td { white-space: normal; line-height: 1.3; vertical-align: top; }
+  .tbl-wrap td:not(.l) { font-variant-numeric: tabular-nums; }
+</style>
+<script src="../assets/js/theme.js" defer></script>
+<script src="../assets/js/nav.js" defer></script>
+<script src="../assets/js/toc.js" defer></script>
+</head>
+<body>
+<div class="page">
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-title" href="../index.html">AgenticF1</a>
+      <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="../index.html">Blogs</a>
+        <a href="../season-pace.html">Season pace</a>
+        <a href="../about.html">About</a>
+        <button class="btn theme-toggle" data-theme-toggle type="button" aria-label="Change theme">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="8" cy="8" r="3.2"/>
+            <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M13 3l-1.4 1.4M4.4 11.6L3 13" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="site-main">
+    <div class="container">
+      <div class="with-rail">
+        <aside class="with-rail__rail">
+          <nav class="toc" data-toc data-toc-source=".article" data-toc-title="On this page"></nav>
+        </aside>
+        <article class="article center">
+
+          <header class="article__header">
+            <p class="t-eyebrow">SEASON REVIEW · 2026</p>
+            <h1 class="t-h1 article__title">F1 2026 Season Review: How Tyre Wear Shapes Race Strategy</h1>
+            <p class="article__byline"><span>2026-12-18</span><span>Agentic F1</span><span>~9 min read</span></p>
+          </header>
+
+          <p>In modern Formula 1, tyres are often the hidden boss of race strategy. Pure pace sets your ceiling, but tyre wear (<code>tyre deg</code>) sets how long you can stay out, when you have to give up track position, and whether you even have a choice between a one-stop and a two-stop.</p>
+
+          <p>Across the 2026 season, every team and driver handled that trade-off differently. Some leaned on strong tyre management to stretch their stints; others carried heavier wear and offset it with decisive extra stops and sharp pit-wall execution. Using our full-season pace and tyre-wear data across 21 dry Grands Prix (no Sprints), alongside the strategies each team actually ran and more than a hundred direct pit-window battles, we look at how tyre wear and race strategy feed into each other on Sunday.</p>
+
+          <section>
+            <div class="section-head" id="s0" data-toc-label="From pure pace to tyre wear">
+              <p class="t-eyebrow">Section 0</p>
+              <h2 class="t-h2">From pure pace to tyre wear: how we measure who is hard or easy on their tyres</h2>
+            </div>
+            <p>On our <a href="../season-pace.html">Season pace</a> page, we track each driver's clean-air <code>pure pace</code> across the year by stripping out fuel load, tyre compounds and traffic.</p>
+            <p>Building on that pace model, we can estimate tyre wear in a straightforward way: in every dry Grand Prix (excluding Monaco, Las Vegas, and free stops under late Safety Cars or red flags), we measure how fast each driver's lap times fade with <code>tyre age</code> within a stint, and compare that slope against the field average for that race. The result is expressed in <b>ms/lap</b>:</p>
+            <ul>
+              <li><b>Positive (+)</b>: lap times fade faster than the field average—<b>heavier wear</b>;</li>
+              <li><b>Negative (-)</b>: lap times fade more slowly than the field average—<b>lighter wear</b> (easier on the tyres).</li>
+            </ul>
+            <p>It is a deliberately simple linear model. It does not try to separate "a car that naturally works its tyres hard" from "a driver pushing harder on a shorter stint". What it captures is each driver-and-car pairing's actual tyre wear under real race conditions.</p>
+          </section>
+
+          <section>
+            <div class="section-head" id="s1" data-toc-label="The 2026 tyre-wear rankings">
+              <p class="t-eyebrow">Section 1</p>
+              <h2 class="t-h2">The 2026 tyre-wear rankings: who saves tyres best, and where are the biggest teammate splits?</h2>
+            </div>
+            <p>Pool all 21 dry Grands Prix by driver and by team, and the grid's tyre-wear picture is clear.</p>
+
+            <figure class="figure card">
+              <h3 class="t-h3">2026 driver tyre-wear ranking vs field average (ms/lap)</h3>
+              <div id="c_drivers" class="chart" style="height:540px"></div>
+            </figure>
+            <p class="t-note">22 regular drivers across 21 dry Grands Prix (Monaco, Las Vegas and Sprints excluded). Positive = heavier wear; negative = easier on tyres.</p>
+
+            <figure class="figure card">
+              <h3 class="t-h3">Team average tyre wear &amp; teammate splits (ms/lap)</h3>
+              <div id="c_teams" class="chart" style="height:380px"></div>
+            </figure>
+            <p class="t-note">Ordered from highest to lowest team average wear. Vertical tick marks each team's lap-weighted mean; dots show each teammate.</p>
+
+            <p>At the driver level, the spread from one end of the grid to the other is wide:</p>
+            <ul>
+              <li><b>Heaviest on their tyres</b>: Bottas (<code>+4.4 ms/lap</code>) tops the chart, followed by Hamilton (<code>+4.3</code>), Piastri (<code>+3.4</code>), Verstappen (<code>+2.8</code>), Leclerc (<code>+2.7</code>), Bortoleto (<code>+2.6</code>) and Russell (<code>+2.1</code>).</li>
+              <li><b>Easiest on their tyres</b>: Hulkenberg (<code>-5.4 ms/lap</code>) leads the field by a clear margin, ahead of Colapinto (<code>-4.7</code>) and Lawson (<code>-4.1</code>), with Alonso (<code>-2.4</code>), Ocon (<code>-2.2</code>), Antonelli (<code>-1.9</code>) and Norris (<code>-1.3</code>) also firmly in the low-wear group.</li>
+            </ul>
+
+            <p>Among the <b>top four teams</b>, each pair looks quite different:</p>
+            <ul>
+              <li><b>Ferrari (<code>+3.5 ms/lap</code>, heaviest wear on the grid)</b>: Ferrari worked its tyres harder than any other car in 2026, and both drivers sat at the same end of the chart—Hamilton (<code>+4.3</code>) and Leclerc (<code>+2.7</code>) were both in the top five for wear, only <code>1.6 ms/lap</code> apart. That points to the car itself rather than one driver's style.</li>
+              <li><b>Red Bull (<code>+2.4 ms/lap</code>, 3rd heaviest)</b>: Red Bull was another high-wear pair, with Verstappen (<code>+2.8</code>) and Hadjar (<code>+1.9</code>) separated by just <code>0.9 ms/lap</code>, trailing only Ferrari and Cadillac in overall wear.</li>
+              <li><b>McLaren (<code>+1.0 ms/lap</code>, 4th)</b>: McLaren's team average looks only slightly above the field mean, but the split inside the garage was huge—<b>Piastri (<code>+3.4</code>) and Norris (<code>-1.3</code>) were <code>4.8 ms/lap</code> apart, the second-largest teammate gap on the grid</b>. One car sat in the top three for wear while the other ranked in the top eight for tyre saving, which made McLaren's intra-team strategy dynamic particularly interesting.</li>
+              <li><b>Mercedes (<code>0.0 ms/lap</code>, field average)</b>: Mercedes landed dead on the grid average, yet its two drivers also sat on opposite sides of zero (<code>4.0 ms/lap</code> apart)—Russell (<code>+2.1</code>) was harder on his tyres, while Antonelli (<code>-1.9</code>) showed strong tyre management, ranking sixth-lowest in the field.</li>
+            </ul>
+            <p>Elsewhere on the grid, <b>Audi (<code>-1.4</code>)</b> stood out with the largest teammate split of all (<code>8.0 ms/lap</code>), pairing the grid's lightest tyre user in Hulkenberg (<code>-5.4</code>) with sixth-heaviest Bortoleto (<code>+2.6</code>). At team level, <b>Alpine (<code>-3.0</code>)</b> was the easiest car on its tyres all year.</p>
+          </section>
+
+          <section>
+            <div class="section-head" id="s2" data-toc-label="Strategy philosophies across the top four">
+              <p class="t-eyebrow">Section 2</p>
+              <h2 class="t-h2">One-stop or two-stop? Early or late? Strategy philosophies across the top four</h2>
+            </div>
+            <p>Does higher tyre wear automatically force a team to pit earlier and more often?</p>
+            <p><b>Within a single race, yes.</b> Comparing the three highest-wear teams in each race against the three lowest-wear teams on the same starting compound, the high-wear cars made their first stop <b>2.2 laps earlier</b> on average and took <b>0.21 more stops</b> than the rest of the field—roughly one extra stop every four or five high-wear races.</p>
+            <p><b>Over the course of a season, the picture changes.</b> Higher tyre wear nudges a team toward more stops, but it does <b>not</b> dictate whether a team prefers to stop early or run long. Because midfield and backmarker strategies are often muddied by reliability issues, damage repairs or high-variance gambles, the cleanest comparison is among the <b>top four teams</b>:</p>
+
+            <figure class="figure card">
+              <h3 class="t-h3">Season tyre wear vs first-stop timing &amp; two-stop rate</h3>
+              <div id="c_strategy" class="chart" style="height:380px"></div>
+            </figure>
+            <p class="t-note">Bubble size reflects each team's two-stop rate across the five mixed-strategy races (Australia, Hungary, Austin, Mexico, Abu Dhabi).</p>
+
+            <div class="table-scroll">
+              <table class="table tbl-wrap">
+                <colgroup>
+                  <col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:13%"><col style="width:12%"><col style="width:14%"><col style="width:27%">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="l">Top-four team</th>
+                    <th>Season wear<br>(ms/lap)</th>
+                    <th>First stop<br>vs field</th>
+                    <th>Early / late<br>(≥3 laps)</th>
+                    <th>Avg stint<br>vs field</th>
+                    <th>2-stop rate<br>(5 mixed GPs)</th>
+                    <th class="l">Strategy profile</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="l"><b>Ferrari</b></td>
+                    <td>+3.5</td>
+                    <td>-0.7</td>
+                    <td>5 / 3</td>
+                    <td>0.0 laps</td>
+                    <td><b>8 / 10 (80%)</b></td>
+                    <td class="l">Wear-driven two-stopper; flexible pit timing</td>
+                  </tr>
+                  <tr>
+                    <td class="l"><b>Red Bull</b></td>
+                    <td>+2.4</td>
+                    <td>+0.6</td>
+                    <td>2 / <b>4</b></td>
+                    <td><b>+1.4 laps</b></td>
+                    <td><b>7 / 9 (78%)</b></td>
+                    <td class="l">Runs long despite high wear; uses extra stops to attack</td>
+                  </tr>
+                  <tr>
+                    <td class="l"><b>McLaren</b></td>
+                    <td>+1.0</td>
+                    <td>+1.6</td>
+                    <td>2 / <b>5</b></td>
+                    <td><b>+2.1 laps</b></td>
+                    <td><b>3 / 8 (38%)</b></td>
+                    <td class="l">Consistently late-stopping; leans toward fewer stops</td>
+                  </tr>
+                  <tr>
+                    <td class="l"><b>Mercedes</b></td>
+                    <td>0.0</td>
+                    <td><b>+2.5</b></td>
+                    <td>1 / <b>7</b></td>
+                    <td><b>+2.4 laps</b></td>
+                    <td><b>4 / 10 (40%)</b></td>
+                    <td class="l">Clear late-stopper; never put both cars on an extra stop</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="t-h3 subhead">Fewer stops vs more stops: Ferrari and Red Bull lean two-stop; Mercedes and McLaren stretch it out</h3>
+            <p>Five races in 2026 were genuine one-stop-versus-two-stop split races (Australia, Hungary, Austin, Mexico and Abu Dhabi), where the field as a whole two-stopped <b>56%</b> of the time. The top four split cleanly into two camps:</p>
+            <ul>
+              <li><b>The two-stop camp (Ferrari, Red Bull)</b>: <b>Ferrari (8/10)</b> was the most committed multi-stop team on the grid. Across 19 dry races, Ferrari took an extra stop relative to the race norm four times (both cars in Austria, Austin and Mexico, plus Hamilton's three-stop in Barcelona)—every single one planned—and never stopped fewer times than the norm, matching its highest-in-field wear. <b>Red Bull (7/9)</b> was right behind, finishing with more stops than the norm in seven races and fewer in none: two were deliberate green-flag attacks (both cars three-stopping in Barcelona, Verstappen two-stopping against a one-stop pack in Austin), while the other five came from early Safety Car/VSC/red-flag stops or lap-1 incidents.</li>
+              <li><b>The one-stop camp (McLaren, Mercedes)</b>: <b>McLaren (3/8)</b> and <b>Mercedes (4/10)</b> leaned clearly toward fewer stops in those split races, squeezing maximum life out of each set. For context elsewhere on the grid, low-wear <b>Audi (2/8, zero extra-stop races all year)</b> and <b>Alpine (3/7)</b> also ran classic one-stop long-stint programmes.</li>
+            </ul>
+
+            <h3 class="t-h3 subhead">Early vs late: team identity beyond tyre wear</h3>
+            <p>While stop count tracks tyre wear, <b>first-stop timing and stint length reflect each team's pit-wall philosophy</b>:</p>
+            <ul>
+              <li><b>Mercedes is the grid's clearest late-stopper.</b> Despite dead-average tyre wear, Mercedes pitted <b>3+ laps later than the same-compound field in seven races</b> (Japan, UK, Hungary, Malaysia, Austin, Mexico and Brazil), averaging <code>2.5</code> laps later on the first stop and <code>2.4</code> laps longer per stint—and never once put both cars on an extra stop all season.</li>
+              <li><b>Red Bull is the most intriguing counter-example.</b> Third-heaviest on its tyres, Red Bull still refused to be rushed into early stops, running stints <code>1.4</code> laps longer than the field average (with four clearly late first stops). Its extra stops were either offensive calls (Barcelona, Austin) or opportunistic caution stops—never a forced bailout because the tyres ran out of life.</li>
+              <li><b>McLaren also defaults to running long.</b> Even with Piastri's heavier wear, McLaren logged five late first stops, averaging <code>1.6</code> laps later than the field and <code>2.1</code> laps longer per stint, rarely coming in early unless forced to.</li>
+              <li><b>Ferrari is the only one of the four to average an earlier first stop</b>, though without a rigid habit (five early, three late; <code>-0.7</code> laps on average)—adjusting its entry point race by race and relying on extra stops when needed.</li>
+            </ul>
+
+            <h3 class="t-h3 subhead">Teammate pit priority: tyre wear or track position?</h3>
+            <p>Inside the same garage, there is a clear hierarchy between tyre wear and team rules.</p>
+            <p>Across the grid, whenever teammates split their first stops by 2+ laps, <b>the higher-wear driver pitted first 51 times to 30</b>. Among the top four, both <b>Mercedes (Russell over Antonelli, 6–3)</b> and <b>Ferrari (Hamilton over Leclerc, 5–4)</b> leaned slightly toward stopping the higher-wear car first (as did Audi at 7–3 and Alpine at 6–2). The notable exception was <b>McLaren</b>, which had the second-biggest teammate wear gap yet finished <b>4–4</b> between Piastri and Norris.</p>
+            <p>The reason comes down to <b>team policy when both cars pit close together</b>:</p>
+            <ul>
+              <li><b>McLaren (6/7) and Red Bull (4/4)</b> consistently gave <b>leading car priority</b> on back-to-back stops (0–1 lap apart). In Miami, Barcelona, Hungary, Malaysia and Singapore, whenever the two McLarens pitted on consecutive laps, the car ahead on the road always went first (Austin was the lone exception all season).</li>
+              <li>As for the eight races where McLaren's first stops were 2+ laps apart (4–4): in four of them the two cars were already on different strategies—Piastri's unplanned lap-2 stop in the UK, different compounds after the Netherlands red flag, different starting tyres in Madrid, and Piastri's extra stop in Mexico—so strategy dictated the order. In the remaining four races where both cars ran identical compounds and stop counts (Japan, Austria, Brazil and Abu Dhabi), the lighter-wear <b>Norris actually pitted first three times</b>. At McLaren, tyre wear barely influenced who stopped first.</li>
+            </ul>
+          </section>
+
+          <section>
+            <div class="section-head" id="s3" data-toc-label="Pit-window battles: undercut vs extension">
+              <p class="t-eyebrow">Section 3</p>
+              <h2 class="t-h2">Pit-window battles: taking the undercut vs extending the stint</h2>
+            </div>
+            <p>When two cars enter the pit window within 3 seconds of each other, the chasing car has <b>two main plays</b>:</p>
+            <ol>
+              <li><b>Pitting first (<code>undercut</code>)</b>: the chaser takes fresh tyres early to jump the car ahead. In practice this splits into two scenarios—the leader <b>covers within 1–3 laps</b> (a straight fight on in-laps, out-laps and pit-stop execution), or the leader <b>waits 4+ laps</b> (leaving track position exposed on older rubber).</li>
+              <li><b>Staying out (<code>overcut</code> / <code>extend then pass</code>)</b>: the leader pits first and the chaser extends by 3+ laps, aiming either to jump ahead through the pit cycle in clean air (<b><code>overcut</code></b>) or to rejoin behind on fresher tyres and overtake on track later (<b><code>extend then pass</code></b>).</li>
+            </ol>
+
+            <p>We reviewed every direct pit battle in 2026—stripping out Safety Car/VSC luck, time penalties and outcomes decided by driver error—leaving <b>101 clean pit-window duels</b>. The gap between the two plays is stark:</p>
+            <ul>
+              <li><b>Pitting first (<code>undercut</code>) worked 63% of the time overall (30 / 48)</b>, with the outcome hinging on how quickly the leader reacted:
+                <ul>
+                  <li>When the leader <b>covered within 1–3 laps</b>, it was a coin flip (<b>15 / 31, 48%</b>)—react quickly with a clean stop and the car ahead usually holds on.</li>
+                  <li>When the leader <b>waited 4+ laps</b>, the early stopper won <b>88% of the time (15 / 17)</b>. Old tyres simply bled too much time against fresh rubber, leaving the leader 5–20 seconds behind on rejoin. Out of those 15 losses, only once did the leader claw the place back on track with fresher tyres: <b>Piastri in Miami</b>, who ran eight laps longer and re-passed Russell on track.</li>
+                </ul>
+              </li>
+              <li><b>Staying out (<code>overcut</code> / <code>extend then pass</code>) was far harder to convert</b>: across <b>39 extensions</b>, only <b>11 (28%)</b> ended ahead—just <b>3 direct <code>overcuts</code></b> and <b>8 on-track passes (<code>extend then pass</code>)</b>, while the other <b>28 (72%)</b> stayed behind.</li>
+            </ul>
+
+            <figure class="figure card">
+              <h3 class="t-h3">2026 pit-battle conversion rates (101 clean duels)</h3>
+              <div id="c_battles_overall" class="chart" style="height:260px"></div>
+            </figure>
+
+            <h3 class="t-h3 subhead">Tyre wear shapes strategy options, but offers limited edge in direct pit battles</h3>
+            <p>While tyre wear influences how many stops a team plans, being easy on your tyres brought surprisingly little advantage once a one-on-one pit battle began:</p>
+            <ul>
+              <li>On <b>stint extensions</b>, low-wear chasers converted <b>6 / 20 (30%)</b> versus <b>5 / 19 (26%)</b> for high-wear chasers—barely any difference.</li>
+              <li>On <b>covered <code>undercuts</code></b>, low-wear chasers went <b>7 / 15 (47%)</b> versus <b>8 / 16 (50%)</b> for high-wear chasers—virtually level.</li>
+            </ul>
+            <p>Even Hulkenberg, the lightest tyre user on the grid, converted only 1 of his 5 extensions. Norris produced the two textbook extensions of the season—<b>staying out six laps at his second stop in Hungary to <code>overcut</code> Piastri by 3.7 seconds</b>, and <b>extending seven laps at Zandvoort before passing Antonelli on track on lap 54</b>—yet still finished just 2 for 7 across the year. Most of the time, once the car ahead bolts on fresh tyres, a slight edge in managing old rubber cannot offset the sheer pace gap between new and worn tyres.</p>
+
+            <h3 class="t-h3 subhead">The top-four scorecard: execution makes the difference</h3>
+            <p>Among the <b>top four teams</b>, the gap in pit-battle execution is clear:</p>
+
+            <div class="table-scroll">
+              <table class="table tbl-wrap">
+                <colgroup>
+                  <col style="width:14%"><col style="width:22%"><col style="width:26%"><col style="width:19%"><col style="width:19%">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="l">Top-four team</th>
+                    <th>As chaser: Undercut<br>(covered in 1–3 laps)</th>
+                    <th>As chaser: Extension<br>(Overcut / Pass / Failed)</th>
+                    <th>As leader: Lost<br>to Undercut</th>
+                    <th>As leader: Lost<br>to Extension</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="l"><b>Ferrari</b></td>
+                    <td><b>3 / 3</b> (<code>2 / 2</code>)</td>
+                    <td>8 (0 / 1 / 7)</td>
+                    <td><b>1 / 3</b></td>
+                    <td><b>1 / 10</b></td>
+                  </tr>
+                  <tr>
+                    <td class="l"><b>Mercedes</b></td>
+                    <td><b>4 / 5</b> (<code>3 / 4</code>)</td>
+                    <td>6 (1 / 0 / 5)</td>
+                    <td>2 / 3</td>
+                    <td>2 / 8</td>
+                  </tr>
+                  <tr>
+                    <td class="l"><b>Red Bull</b></td>
+                    <td><b>2 / 2</b> (<code>2 / 2</code>)</td>
+                    <td>4 (0 / 2 / 2)</td>
+                    <td>2 / 5</td>
+                    <td><b>1 / 6</b></td>
+                  </tr>
+                  <tr class="em">
+                    <td class="l"><b>McLaren</b></td>
+                    <td><b>2 / 6</b> (<b><code>1 / 5</code></b>)</td>
+                    <td>9 (1 / 2 / 6)</td>
+                    <td><b>5 / 5</b></td>
+                    <td>1 / 1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure class="figure card">
+              <h3 class="t-h3">Top-four pit-battle win &amp; defence rates</h3>
+              <div id="c_battles_top4" class="chart" style="height:310px"></div>
+            </figure>
+
+            <ul>
+              <li><b>Ferrari &amp; Mercedes: sharp on the attack, tough to beat on extensions.</b><br>Both teams executed at a high level. When attacking first, Ferrari (3/3) and Mercedes (4/5) went a combined <b>7 for 8</b>—and <b>5 for 6</b> even when the leader covered within 1–3 laps, from Antonelli and Russell undercutting Norris and Leclerc in Miami, to Hamilton undercutting Verstappen in Hungary, to Russell getting past Piastri in the Netherlands and Leclerc jumping Hadjar in Qatar (both helped by slow opponent stops). Defending from the front, Ferrari (9/10 held) and Mercedes (6/8 held) lost only <b>3 of 18 extensions</b> run against them—once they took the pit window first, rivals rarely found a way back.</li>
+              <li><b>Red Bull: the most balanced record, almost error-free.</b><br>Red Bull barely put a foot wrong in pit battles. On attack, they went <b>2 for 2</b> on covered <code>undercuts</code> (Hadjar pulling 6.4 seconds clear of Norris in Austria; Verstappen undercutting Antonelli in Abu Dhabi) and converted <b>2 of 4</b> extensions (Verstappen running six laps longer to pass Hamilton in Austria, and extending three laps in Abu Dhabi before passing Antonelli on lap 49 on his way to the win). Defending from ahead, they held <b>3 of 5</b> against early stoppers—losing only to Hamilton's undercut in Hungary and a Qatar stop where Hadjar needed a front wing change—and held <b>5 of 6</b> against extensions, the lone loss coming in Austin when Verstappen got held up behind Norris after his second stop and Leclerc slipped through.</li>
+              <li><b>McLaren: vulnerable on both sides of the undercut.</b><br>By contrast, direct pit battles were McLaren's soft spot in 2026. On attack, they converted just <b>1 of 5</b> covered <code>undercuts</code>—Norris missed out in Japan (against Leclerc) and Barcelona (against Antonelli), Piastri missed out in Barcelona (against Leclerc) and Madrid (against Lawson), and the lone success was Norris undercutting his own teammate in Abu Dhabi (later swapped back by team orders). Defending from the front was even tougher: <b>McLaren lost all 5 times a rival pitted first</b> (both Mercedes in Miami, Hadjar in Austria, Piastri's slow stop letting Russell through in the Netherlands, and the intra-team undercut in Abu Dhabi). Paired with their habit of running long, being slow to cover and rarely decisive when attacking first cost McLaren valuable track position over the year.</li>
+            </ul>
+          </section>
+
+          <section>
+            <div class="section-head" id="s4" data-toc-label="Summary">
+              <p class="t-eyebrow">Section 4</p>
+              <h2 class="t-h2">Summary: tyre management helps set the table, but execution wins the pit window</h2>
+            </div>
+            <p>Looking back over the 2026 tyre-wear and strategy data, three takeaways stand out:</p>
+            <ol>
+              <li><b>Tyre wear shapes stop count, not pit timing.</b> Heavier wear pushed Ferrari toward planned two-stops, while lighter wear gave the one-stop camp room to stretch their stints. When a team chooses to pit, however, comes down to pit-wall identity: Mercedes stuck to the clearest late-stopping approach on field-average wear; Red Bull ran long despite heavy wear and reserved extra stops for attacking; and McLaren stayed late-stopping with strict leading-car priority despite one of the biggest teammate wear splits on the grid.</li>
+              <li><b>In direct pit battles, taking the initiative matters more than tyre saving.</b> Pitting first succeeded <b>63%</b> of the time—rising to <b>88%</b> if the car ahead failed to cover immediately. Staying out to attempt an <code>overcut</code> or <code>extend then pass</code> worked only <b>28%</b> of the time, and low-wear drivers converted at essentially the same rate as high-wear drivers.</li>
+              <li><b>Each of the top four teams leaves a clear strategic signature:</b>
+                <ul>
+                  <li><b>Ferrari</b> accepted its high tyre wear and neutralised it with decisive two-stops and sharp pit-window execution;</li>
+                  <li><b>Mercedes</b> paired disciplined late stops with strong undercut execution, staying solid on both attack and defence;</li>
+                  <li><b>Red Bull</b> kept its aggressive streak—willing to run long for track position, willing to add a stop to attack, and virtually error-free in direct pit battles;</li>
+                  <li><b>McLaren</b> had strong pace and a top tyre-saver in Norris, but a habit of running late combined with poor returns on both sides of the undercut (<code>1/5</code> on covered attacks, <code>0/5</code> defending against first-movers) stood out as their clearest strategic weakness of 2026.</li>
+                </ul>
+              </li>
+            </ol>
+            <p>Good tyre management buys a team options on Sunday, but once the pit window opens, positions are won on timing and execution.</p>
+          </section>
+
+          <nav class="post-nav">
+            <a href="../index.html">← All blogs</a>
+            <span></span>
+          </nav>
+        </article>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>AgenticF1</span>
+      <span class="t-faint">Analysis is descriptive, not predictive. Data: OpenF1.</span>
+      <a href="../about.html">About &amp; method</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+const $ = id => document.getElementById(id);
+const TOP4 = new Set(["Ferrari", "Red Bull", "McLaren", "Mercedes"]);
+const fmtSigned = (v, d) => (v > 0 ? "+" : "") + v.toFixed(d == null ? 1 : d);
+const axisV = (T, extra) => Object.assign({
+  type: "value",
+  axisLabel: { color: T.muted, fontSize: 10 },
+  splitLine: { lineStyle: { color: T.line, type: "dashed" } }
+}, extra || {});
+const axisC = (T, data, extra) => Object.assign({
+  type: "category",
+  data: data,
+  axisLabel: { color: T.ink, fontSize: 11, interval: 0 },
+  axisTick: { show: false },
+  axisLine: { lineStyle: { color: T.lineStrong } }
+}, extra || {});
+
+/* Full-season regular drivers (21 dry GPs, no Sprints), sorted high wear -> low wear */
+const DRIVERS = [
+  ["Bottas",     "Cadillac",     4.40],
+  ["Hamilton",   "Ferrari",      4.25],
+  ["Piastri",    "McLaren",      3.45],
+  ["Verstappen", "Red Bull",     2.77],
+  ["Leclerc",    "Ferrari",      2.68],
+  ["Bortoleto",  "Audi",         2.60],
+  ["Russell",    "Mercedes",     2.11],
+  ["Hadjar",     "Red Bull",     1.91],
+  ["Perez",      "Cadillac",     1.55],
+  ["Bearman",    "Haas",         1.05],
+  ["Albon",      "Williams",     0.73],
+  ["Lindblad",   "Racing Bulls", 0.40],
+  ["Sainz",      "Williams",    -0.65],
+  ["Gasly",      "Alpine",      -1.21],
+  ["Norris",     "McLaren",     -1.32],
+  ["Stroll",     "Aston Martin",-1.56],
+  ["Antonelli",  "Mercedes",    -1.94],
+  ["Ocon",       "Haas",        -2.24],
+  ["Alonso",     "Aston Martin",-2.38],
+  ["Lawson",     "Racing Bulls",-4.09],
+  ["Colapinto",  "Alpine",      -4.70],
+  ["Hulkenberg", "Audi",        -5.44]
+];
+
+/* Team mean wear, teammate pair [low_acr, low_val, high_acr, high_val], first_rel, len_rel, 2-stop pct & label */
+const TEAMS_DATA = [
+  { team: "Ferrari",      mean:  3.46, lo: ["LEC",  2.68], hi: ["HAM",  4.25], first: -0.71, len:  0.00, twoPct: 80.0, twoTxt: "8/10" },
+  { team: "Cadillac",     mean:  2.78, lo: ["PER",  1.55], hi: ["BOT",  4.40], first: -1.96, len: -0.84, twoPct: 50.0, twoTxt: "1/2"  },
+  { team: "Red Bull",     mean:  2.39, lo: ["HAD",  1.91], hi: ["VER",  2.77], first:  0.56, len:  1.42, twoPct: 77.8, twoTxt: "7/9"  },
+  { team: "McLaren",      mean:  1.02, lo: ["NOR", -1.32], hi: ["PIA",  3.45], first:  1.56, len:  2.14, twoPct: 37.5, twoTxt: "3/8"  },
+  { team: "Williams",     mean:  0.02, lo: ["SAI", -0.65], hi: ["ALB",  0.73], first: -2.32, len: -1.39, twoPct: 85.7, twoTxt: "6/7"  },
+  { team: "Mercedes",     mean:  0.00, lo: ["ANT", -1.94], hi: ["RUS",  2.11], first:  2.52, len:  2.42, twoPct: 40.0, twoTxt: "4/10" },
+  { team: "Haas",         mean: -0.43, lo: ["OCO", -2.24], hi: ["BEA",  1.05], first: -0.11, len: -0.52, twoPct: 33.3, twoTxt: "2/6"  },
+  { team: "Audi",         mean: -1.44, lo: ["HUL", -5.44], hi: ["BOR",  2.60], first:  1.20, len:  1.76, twoPct: 25.0, twoTxt: "2/8"  },
+  { team: "Racing Bulls", mean: -1.85, lo: ["LAW", -4.09], hi: ["LIN",  0.40], first:  0.81, len:  1.42, twoPct: 50.0, twoTxt: "4/8"  },
+  { team: "Aston Martin", mean: -2.03, lo: ["ALO", -2.38], hi: ["STR", -1.56], first: -3.55, len: -1.72, twoPct: 83.3, twoTxt: "5/6"  },
+  { team: "Alpine",       mean: -2.96, lo: ["COL", -4.70], hi: ["GAS", -1.21], first:  1.95, len:  2.52, twoPct: 42.9, twoTxt: "3/7"  }
+];
+
+/* Figure 1: Driver tyre-wear horizontal diverging bars */
+function drawDrivers(el) {
+  const T = F1Charts.tokens(), ch = F1Charts.make(el);
+  ch.setOption({
+    grid: { left: 8, right: 44, top: 26, bottom: 26, containLabel: true },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" },
+      formatter: ps => {
+        const d = DRIVERS[ps[0].dataIndex];
+        return "<b>" + d[0] + "</b> (" + d[1] + ")<br>Tyre wear: <b>" + fmtSigned(d[2], 2) + " ms/lap</b>";
+      }
+    },
+    xAxis: axisV(T, {
+      min: -6.2, max: 5.4, interval: 2,
+      name: "← easier on tyres   |   tyre wear vs field (ms/lap)   |   heavier wear →",
+      nameLocation: "middle", nameGap: 24,
+      nameTextStyle: { color: T.faint, fontSize: 10 },
+      axisLabel: { color: T.muted, fontSize: 10, formatter: v => (v > 0 ? "+" : "") + v }
+    }),
+    yAxis: axisC(T, DRIVERS.map(d => d[0]), {
+      inverse: true,
+      axisLabel: { color: T.ink, fontSize: 11, interval: 0 }
+    }),
+    series: [{
+      type: "bar",
+      barMaxWidth: 16,
+      data: DRIVERS.map(d => ({
+        value: d[2],
+        itemStyle: {
+          color: F1Charts.team(d[1]),
+          opacity: 0.92,
+          borderRadius: d[2] >= 0 ? [0, 3, 3, 0] : [3, 0, 0, 3]
+        },
+        label: {
+          show: true,
+          position: d[2] >= 0 ? "right" : "left",
+          distance: 5,
+          color: T.ink,
+          fontSize: 10,
+          formatter: () => fmtSigned(d[2], 1)
+        }
+      })),
+      markLine: {
+        silent: true, symbol: "none", label: { show: false },
+        lineStyle: { color: T.lineStrong, width: 1.5, type: "solid" },
+        data: [{ xAxis: 0 }]
+      }
+    }]
+  });
+}
+
+/* Figure 2: Team mean & teammate dumbbell chart */
+function drawTeams(el) {
+  const T = F1Charts.tokens(), ch = F1Charts.make(el);
+  const names = TEAMS_DATA.map(t => t.team);
+  ch.setOption({
+    grid: { left: 8, right: 44, top: 18, bottom: 28, containLabel: true },
+    tooltip: {
+      trigger: "item",
+      formatter: p => {
+        const t = TEAMS_DATA[p.dataIndex];
+        const gap = (t.hi[1] - t.lo[1]).toFixed(1);
+        return "<b>" + t.team + "</b> (mean " + fmtSigned(t.mean, 1) + " ms/lap)<br>" +
+               t.hi[0] + ": " + fmtSigned(t.hi[1], 1) + " · " + t.lo[0] + ": " + fmtSigned(t.lo[1], 1) +
+               "<br>Teammate split: <b>" + gap + " ms/lap</b>";
+      }
+    },
+    xAxis: axisV(T, {
+      min: -6.5, max: 5.5, interval: 2,
+      name: "tyre wear vs field (ms/lap)",
+      nameLocation: "middle", nameGap: 24,
+      nameTextStyle: { color: T.faint, fontSize: 10 },
+      axisLabel: { color: T.muted, fontSize: 10, formatter: v => (v > 0 ? "+" : "") + v }
+    }),
+    yAxis: axisC(T, names, {
+      inverse: true,
+      axisLabel: { color: T.ink, fontSize: 11, interval: 0 }
+    }),
+    series: [
+      /* connecting barbell segment + team-mean tick */
+      {
+        type: "custom",
+        silent: true,
+        renderItem: function (params, api) {
+          const idx = params.dataIndex;
+          const t = TEAMS_DATA[idx];
+          const pLo = api.coord([t.lo[1], idx]);
+          const pHi = api.coord([t.hi[1], idx]);
+          const pMean = api.coord([t.mean, idx]);
+          const col = F1Charts.team(t.team);
+          return {
+            type: "group",
+            children: [
+              {
+                type: "line",
+                shape: { x1: pLo[0], y1: pLo[1], x2: pHi[0], y2: pHi[1] },
+                style: { stroke: col, lineWidth: 2.5, opacity: 0.7 }
+              },
+              {
+                type: "line",
+                shape: { x1: pMean[0], y1: pMean[1] - 7, x2: pMean[0], y2: pMean[1] + 7 },
+                style: { stroke: T.ink, lineWidth: 2, opacity: 0.75 }
+              }
+            ]
+          };
+        },
+        data: TEAMS_DATA.map((t, i) => [t.mean, i]),
+        markLine: {
+          silent: true, symbol: "none", label: { show: false },
+          lineStyle: { color: T.lineStrong, width: 1.2, type: "dashed" },
+          data: [{ xAxis: 0 }]
+        }
+      },
+      /* lighter-wear teammate dot */
+      {
+        name: "Lighter-wear teammate",
+        type: "scatter",
+        symbolSize: 9,
+        data: TEAMS_DATA.map((t, i) => ({
+          value: [t.lo[1], i],
+          itemStyle: {
+            color: F1Charts.lighten(F1Charts.team(t.team), 0.35),
+            borderColor: F1Charts.team(t.team),
+            borderWidth: 1.5
+          },
+          label: {
+            show: true, position: "left", distance: 6,
+            color: T.ink,
+            fontSize: 9.5,
+            formatter: () => t.lo[0]
+          }
+        }))
+      },
+      /* heavier-wear teammate dot */
+      {
+        name: "Heavier-wear teammate",
+        type: "scatter",
+        symbolSize: 9,
+        data: TEAMS_DATA.map((t, i) => ({
+          value: [t.hi[1], i],
+          itemStyle: {
+            color: F1Charts.team(t.team)
+          },
+          label: {
+            show: true, position: "right", distance: 6,
+            color: T.ink,
+            fontSize: 9.5,
+            formatter: () => t.hi[0]
+          }
+        }))
+      }
+    ]
+  });
+}
+
+/* Figure 3: Team tyre wear vs first-stop timing & 2-stop rate bubble chart */
+function drawStrategy(el) {
+  const T = F1Charts.tokens(), ch = F1Charts.make(el);
+  const labelPos = {
+    "Ferrari": "top", "Red Bull": "top", "McLaren": "top", "Mercedes": "top",
+    "Cadillac": "bottom", "Williams": "bottom", "Aston Martin": "top",
+    "Haas": "bottom", "Audi": "top", "Racing Bulls": "bottom", "Alpine": "top"
+  };
+  ch.setOption({
+    grid: { left: 14, right: 24, top: 24, bottom: 32, containLabel: true },
+    tooltip: {
+      trigger: "item",
+      formatter: p => {
+        const t = p.data.raw;
+        return "<b>" + t.team + "</b><br>" +
+               "Season wear: <b>" + fmtSigned(t.mean, 1) + " ms/lap</b><br>" +
+               "First stop vs field: <b>" + fmtSigned(t.first, 1) + " laps</b><br>" +
+               "Avg stint vs field: " + fmtSigned(t.len, 1) + " laps<br>" +
+               "2-stop rate (5 mixed GPs): <b>" + t.twoTxt + " (" + Math.round(t.twoPct) + "%)</b>";
+      }
+    },
+    xAxis: axisV(T, {
+      min: -3.6, max: 4.3, interval: 1,
+      name: "season tyre wear vs field (ms/lap)",
+      nameLocation: "middle", nameGap: 26,
+      nameTextStyle: { color: T.faint, fontSize: 10 },
+      axisLabel: { color: T.muted, fontSize: 10, formatter: v => (v > 0 ? "+" : "") + v }
+    }),
+    yAxis: axisV(T, {
+      min: -4.2, max: 3.4, interval: 1,
+      name: "first stop vs field (laps)  ↑ later   ↓ earlier",
+      nameLocation: "middle", nameGap: 36,
+      nameTextStyle: { color: T.faint, fontSize: 10 },
+      axisLabel: { color: T.muted, fontSize: 10, formatter: v => (v > 0 ? "+" : "") + v }
+    }),
+    series: [{
+      type: "scatter",
+      data: TEAMS_DATA.map(t => ({
+        raw: t,
+        value: [t.mean, t.first],
+        symbolSize: 10 + t.twoPct * 0.28,
+        itemStyle: {
+          color: F1Charts.team(t.team),
+          opacity: 0.88
+        },
+        label: {
+          show: true,
+          position: labelPos[t.team] || "top",
+          distance: 6,
+          color: T.ink,
+          fontSize: 10.5,
+          formatter: () => t.team + " (" + Math.round(t.twoPct) + "%)"
+        }
+      })),
+      markLine: {
+        silent: true, symbol: "none", label: { show: false },
+        lineStyle: { color: T.lineStrong, width: 1.2, type: "dashed" },
+        data: [{ xAxis: 0 }, { yAxis: 0 }]
+      }
+    }]
+  });
+}
+
+/* Figure 4a: Overall pit-battle conversion rates */
+function drawBattlesOverall(el) {
+  const T = F1Charts.tokens(), ch = F1Charts.make(el);
+  const acc = T.accent;
+  const rows = [
+    ["Pit first (all undercuts)",        62.5, "63% (30/48)", acc, true],
+    ["  ↳ Leader covers in 1–3 laps",    48.4, "48% (15/31)", F1Charts.lighten(acc, 0.3), false],
+    ["  ↳ Leader waits 4+ laps",         88.2, "88% (15/17)", acc, false],
+    ["Extend stint (all extensions)",    28.2, "28% (11/39)", T.muted, true],
+    ["  ↳ Overcut in pit cycle",          7.7,  "8% (3/39)",  F1Charts.lighten(T.muted, 0.25), false],
+    ["  ↳ Extend then pass on track",    20.5, "21% (8/39)",  F1Charts.lighten(T.muted, 0.25), false]
+  ];
+  ch.setOption({
+    grid: { left: 8, right: 88, top: 10, bottom: 12, containLabel: true },
+    tooltip: {
+      trigger: "axis", axisPointer: { type: "shadow" },
+      formatter: ps => {
+        const r = rows[ps[0].dataIndex];
+        return "<b>" + r[0].trim() + "</b><br>Success rate: <b>" + r[2] + "</b>";
+      }
+    },
+    xAxis: axisV(T, {
+      min: 0, max: 100, interval: 20,
+      axisLabel: { color: T.muted, fontSize: 10, formatter: "{value}%" }
+    }),
+    yAxis: axisC(T, rows.map(r => r[0]), {
+      inverse: true,
+      axisLabel: {
+        color: T.ink, fontSize: 11, interval: 0,
+        formatter: (name, idx) => rows[idx][4] ? "{b|" + name + "}" : "{sub|" + name + "}",
+        rich: {
+          b: { color: T.ink, fontWeight: 600, fontSize: 11 },
+          sub: { color: T.muted, fontSize: 10.5 }
+        }
+      }
+    }),
+    series: [{
+      type: "bar",
+      barMaxWidth: 18,
+      data: rows.map(r => ({
+        value: r[1],
+        itemStyle: { color: r[3], borderRadius: [0, 3, 3, 0] },
+        label: {
+          show: true, position: "right", distance: 6,
+          color: r[4] ? T.ink : T.muted,
+          fontWeight: r[4] ? 600 : 400,
+          fontSize: 10.5,
+          formatter: () => r[2]
+        }
+      }))
+    }]
+  });
+}
+
+/* Figure 4b: Top-four offensive & defensive pit-battle rates */
+function drawBattlesTop4(el) {
+  const T = F1Charts.tokens(), ch = F1Charts.make(el);
+  const teams = ["Ferrari", "Red Bull", "Mercedes", "McLaren"];
+  const metrics = [
+    { name: "Attack: Undercut won",       color: T.accent,  vals: [[100, "3/3"], [100, "2/2"], [80, "4/5"], [33.3, "2/6"]] },
+    { name: "Defence: Held vs Undercut",  color: "#6E8B7B", vals: [[66.7, "2/3"], [60, "3/5"], [33.3, "1/3"], [0, "0/5"]] },
+    { name: "Defence: Held vs Extension", color: "#7FA9BD", vals: [[90, "9/10"], [83.3, "5/6"], [75, "6/8"], [0, "0/1"]] }
+  ];
+  ch.setOption({
+    legend: { top: 0, left: 0, textStyle: { color: T.ink, fontSize: 11 } },
+    grid: { left: 8, right: 68, top: 34, bottom: 10, containLabel: true },
+    tooltip: {
+      trigger: "axis", axisPointer: { type: "shadow" },
+      formatter: ps => {
+        const i = ps[0].dataIndex;
+        return "<b>" + teams[i] + "</b><br>" + metrics.map(m =>
+          m.name + ": <b>" + Math.round(m.vals[i][0]) + "% (" + m.vals[i][1] + ")</b>"
+        ).join("<br>");
+      }
+    },
+    xAxis: axisV(T, {
+      min: 0, max: 100, interval: 20,
+      axisLabel: { color: T.muted, fontSize: 10, formatter: "{value}%" }
+    }),
+    yAxis: axisC(T, teams, {
+      inverse: true,
+      axisLabel: { color: T.ink, fontSize: 11.5, fontWeight: 600, interval: 0 }
+    }),
+    series: metrics.map(m => ({
+      name: m.name,
+      type: "bar",
+      barMaxWidth: 16,
+      barGap: "20%",
+      itemStyle: { color: m.color, borderRadius: [0, 3, 3, 0] },
+      data: m.vals.map(v => ({
+        value: Math.max(v[0], 0.8),
+        label: {
+          show: true, position: "right", distance: 5,
+          color: T.ink, fontSize: 10,
+          formatter: () => Math.round(v[0]) + "% (" + v[1] + ")"
+        }
+      }))
+    }))
+  });
+}
+
+F1Charts.onReady(function draw() {
+  drawDrivers($("c_drivers"));
+  drawTeams($("c_teams"));
+  drawStrategy($("c_strategy"));
+  drawBattlesOverall($("c_battles_overall"));
+  drawBattlesTop4($("c_battles_top4"));
+});
+})();
+</script>
+</body>
+</html>

@@ -291,6 +291,7 @@
     var lines = DATA.races.filter(function (r) { return r.note; }).map(function (r) {
       return "* " + r.name + ": " + r.note;
     });
+    if (DATA.exclusion_note) lines.unshift(DATA.exclusion_note);
     host.innerHTML = lines.join("<br>");
     host.hidden = !lines.length;
   }
@@ -299,7 +300,8 @@
     var host = document.getElementById("race-list");
     if (!host || !DATA) return;
     host.innerHTML = "";
-    DATA.races.forEach(function (race) {
+    // races with their own page but outside the charts (other_races) sit in calendar order with the rest
+    DATA.races.concat(DATA.other_races || []).sort(function (a, b) { return a.round - b.round; }).forEach(function (race) {
       var li = document.createElement("li");
       var pid = "rp-" + race.race_id;
       var rq = encodeURIComponent(race.race_id);
@@ -308,7 +310,7 @@
           '<span class="race-row__rnd">R' + race.round + "</span>" +
           "<span>" +
             '<span class="race-row__name">' + race.name + "</span>" +
-            '<span class="race-row__meta">' + race.session_type + " · " + race.date + (race.note ? " · " + (race.note_label || "adjusted fit") : "") + "</span>" +
+            '<span class="race-row__meta">' + race.session_type + " · " + race.date + (race.note ? " · " + (race.note_label || "adjusted fit") : "") + (race.in_season === false ? " · not in season charts" : "") + "</span>" +
           "</span>" +
           '<span class="race-row__chev" aria-hidden="true">+</span>' +
         "</button>" +

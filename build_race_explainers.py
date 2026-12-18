@@ -40,6 +40,7 @@ YEAR = 2026
 MAX_POINTS = 160          # per panel — enough to read the cloud, small on the wire
 RNG = np.random.default_rng(0)
 
+QUALIFIX = True   # keep in step with build_season_pace.QUALIFIX: used sets start at their qualifying-history age
 UNHINDERED_RACES = {"2026-11-29_Qatar_Race"}   # keep in step with build_season_pace.PACE_OVERRIDES
 COMPOUND_ORDER = ["SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"]
 
@@ -249,13 +250,23 @@ def _stage_panels(pkl):
     """Rain-dry-rain race: one panel set per stage, each from that stage's own laps and variant."""
     info = json.loads((REPO_ROOT / "analysis_out" / pkl.stem / "rain_phases" / "phases.json").read_text())
     return [{"name": p["name"], "variant": p["variant"],
-             "panels": _panels(load_clean_race(pkl, wet_policy=p["policy"])[1], p["variant"])}
+             "panels": _panels(load_clean_race(pkl, wet_policy=p["policy"], used_set_ages=QUALIFIX)[1], p["variant"])}
             for p in info["phases"]]
 
 
 def build(year: int = YEAR, only: list[str] | None = None) -> dict:
-    cur = REPO_ROOT / "analysis_out" / f"season_{year}_pace_curated"
+    cur = REPO_ROOT / "analysis_out" / f"season_{year}_pace_curated{'-qualifix' if QUALIFIX else ''}"
     chosen = pd.read_csv(cur / "chosen_variant.csv")
+    # races with a race page but outside the season tables (build_season_pace.PAGE_ONLY_RACES)
+    from build_season_pace import PAGE_ONLY_RACES
+    extra = []
+    for rid in PAGE_ONLY_RACES:
+        sp = REPO_ROOT / "analysis_out" / rid / "variant_selection" / "selection.json"
+        if sp.exists() and rid not in set(chosen["race_id"]):
+            sel = json.loads(sp.read_text())
+            extra.append({"race_id": rid, **{k: sel[k] for k in ("chosen_label", "degradation_choice", "traffic_choice",
+                                                                  "degradation_shape_choice", "fit_scope_choice")}})
+    chosen = pd.concat([chosen, pd.DataFrame(extra)], ignore_index=True)
     pkl_dir = REPO_ROOT / "race_data" / str(year)
 
     out = {}
@@ -274,15 +285,15 @@ def build(year: int = YEAR, only: list[str] | None = None) -> dict:
         if rid in UNHINDERED_RACES:   # panels of the unhindered-pace fit (held-up laps out, closeness from the retained laps)
             from pace_model.unhindered import fit_unhindered
             fin = fit_unhindered(pkl, degradation_mode=deg, degradation_shape=shape, traffic_mode=traffic,
-                                 closeness_from="retained", n_boot=0)["final"]
+                                 closeness_from="retained", n_boot=0, used_set_ages=QUALIFIX)["final"]
             model, fn, mdf, X, si, extra = fin.model, fin.feature_names, fin.model_df, fin.X, fin.scale_info, fin.extra
             compound_df = fin.degradation_df
         else:
-            _race, df, _nm, _tm, _dg = load_clean_race(pkl)
+            _race, df, _nm, _tm, _dg = load_clean_race(pkl, used_set_ages=QUALIFIX)
             model, fn, mdf, X, si, extra = fit_pace_model(
                 df, degradation_mode=deg, traffic_mode=traffic, degradation_shape=shape,
             )
-            compound_df = load_or_fit_variants(pkl, [row["chosen_label"]], verbose=False).fits[row["chosen_label"]].degradation_df
+            compound_df = load_or_fit_variants(pkl, [row["chosen_label"]], verbose=False, used_set_ages=QUALIFIX).fits[row["chosen_label"]].degradation_df
         out[rid] = {
             "degradation_mode": extra["degradation_mode"],
             "traffic_mode": extra["traffic_mode"],

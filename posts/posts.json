@@ -3,6 +3,18 @@
   "//fields": "title, date (YYYY-MM-DD), url (relative to site root), dek, tags[], draft (optional bool)",
   "posts": [
     {
+      "title": "F1 2026 Season Review: How Tyre Wear Shapes Race Strategy",
+      "date": "2026-12-18",
+      "url": "blog/2026-12-18-tyre-wear-race-strategy.html",
+      "dek": "Across 21 dry Grands Prix and 101 clean pit-window battles, tyre wear nudges teams toward more stops, pit timing follows team identity, and taking the undercut beats extending the stint 63% to 28%.",
+      "tags": [
+        "strategy",
+        "tyres",
+        "race",
+        "2026"
+      ]
+    },
+    {
       "title": "Abu Dhabi McLaren Strategy Review: The Least \"Team\" Strategy May Have Been the Best Way to Win WCC P3",
       "date": "2026-12-07",
       "url": "blog/2026-12-07-mclaren-abu-dhabi-strategy.html",

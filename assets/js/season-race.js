@@ -809,7 +809,7 @@
       fetch(PACE_URL).then(function (r) { return r.json(); }),
       fetch(EXPLAIN_URL).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (res) {
-      RACE = res[0].races.filter(function (x) { return x.race_id === rid; })[0];
+      RACE = res[0].races.concat(res[0].other_races || []).filter(function (x) { return x.race_id === rid; })[0];
       EXPLAIN = res[1];
       if (!RACE) { notFound("No data for “" + rid + "”."); return; }
       render();
